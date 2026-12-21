@@ -17,6 +17,14 @@ export interface Insight {
   confidence?: Confidence;
   affectedNodeIds?: string[];
   source: 'validation' | 'ai' | 'static';
+  // Validation-framework metadata (present on rule findings).
+  ruleId?: string;
+  ruleVersion?: number;
+  ruleCategory?: string;
+  /** fact | assumption | policy | runtime — see lib/validation/contract.ts */
+  findingKind?: 'fact' | 'assumption' | 'policy' | 'runtime';
+  evidence?: string[];
+  remediation?: string;
 }
 
 export interface CostBreakdownItem {
@@ -28,6 +36,11 @@ export interface CostEstimate {
   monthlyTotal: number;
   currency: 'USD';
   topContributors: CostBreakdownItem[];
+  /** 'indicative' = coarse per-type list prices for modelled services only. */
+  basis?: 'indicative';
+  lineItemCount?: number;
+  /** Cost classes deliberately not estimated. */
+  excludes?: string[];
 }
 
 export interface InsightsBundle {

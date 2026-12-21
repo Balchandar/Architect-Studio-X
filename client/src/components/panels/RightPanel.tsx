@@ -118,6 +118,12 @@ function SourceBadge({ source }: { source: Insight['source'] }) {
   );
 }
 
+const KIND_HINT: Record<string, string> = {
+  assumption: 'Inferred from incomplete model data — verify before acting',
+  policy: 'Violates a configured organization policy',
+  runtime: 'Based on runtime/telemetry data',
+};
+
 function InsightLine({ insight, expanded }: { insight: Insight; expanded: boolean }) {
   const highlight = useGraphStore((s) => s.highlight);
   return (
@@ -137,6 +143,14 @@ function InsightLine({ insight, expanded }: { insight: Insight; expanded: boolea
           >
             {insight.title}
           </div>
+          {insight.findingKind && insight.findingKind !== 'fact' && (
+            <span
+              title={KIND_HINT[insight.findingKind]}
+              className="text-[9.5px] uppercase tracking-wider px-1 rounded border border-line text-ink-3 shrink-0"
+            >
+              {insight.findingKind}
+            </span>
+          )}
           <SourceBadge source={insight.source} />
         </div>
         {insight.detail && (
@@ -150,6 +164,27 @@ function InsightLine({ insight, expanded }: { insight: Insight; expanded: boolea
             {insight.affectedNodeIds && insight.affectedNodeIds.length > 0 && (
               <span>affects: {insight.affectedNodeIds.length} node(s)</span>
             )}
+            {insight.findingKind && <span>kind: {insight.findingKind}</span>}
+            {insight.ruleId && (
+              <span>
+                rule: {insight.ruleId}@{insight.ruleVersion}
+              </span>
+            )}
+          </div>
+        )}
+        {expanded && insight.evidence && insight.evidence.length > 0 && (
+          <ul className="text-[10.5px] text-ink-3 mt-1 font-mono space-y-0.5">
+            {insight.evidence.map((e) => (
+              <li key={e} className="truncate" title={e}>
+                · {e}
+              </li>
+            ))}
+          </ul>
+        )}
+        {expanded && insight.remediation && (
+          <div className="text-[11px] text-ink-2 mt-1">
+            <span className="text-ink-3">Remediation: </span>
+            {insight.remediation}
           </div>
         )}
       </div>
@@ -245,6 +280,12 @@ function CostBlock({ cost }: { cost: InsightsBundle['cost'] }) {
           </li>
         ))}
       </ul>
+      {cost.basis === 'indicative' && (
+        <p className="mt-2 text-[10.5px] leading-snug text-ink-3">
+          Indicative only: coarse list prices for modelled services.
+          {cost.excludes?.length ? ` Excludes ${cost.excludes.join(', ')}.` : ''}
+        </p>
+      )}
       {cost.topContributors.length > COLLAPSED_LIMIT && (
         <button
           className="mt-2 text-[11px] text-accent-violet hover:text-accent-blue inline-flex items-center gap-1"

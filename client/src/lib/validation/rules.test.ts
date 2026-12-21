@@ -77,12 +77,14 @@ describe('validation rules', () => {
     expect(runValidation(emptyGraph())).toHaveLength(0);
   });
 
-  it('flags missing WAF in front of a gateway', () => {
+  it('reports a missing WAF as an assumption, not a fact', () => {
     const insights = runValidation(sampleGraph());
-    expect(insights.some((i) => i.id === 'r.no-waf')).toBe(true);
+    const f = insights.find((i) => i.id === 'r.no-waf.api');
+    expect(f?.findingKind).toBe('assumption');
+    expect(f?.severity).toBe('suggestion');
   });
 
-  it('does not flag WAF when a security/waf service exists', () => {
+  it('does not report a missing WAF when a WAF service exists', () => {
     const g = withMutation(sampleGraph(), (g) => {
       g.services.push({
         id: 'waf',
@@ -96,6 +98,6 @@ describe('validation rules', () => {
       return g;
     });
     const insights = runValidation(g);
-    expect(insights.some((i) => i.id === 'r.no-waf')).toBe(false);
+    expect(insights.some((i) => i.id.startsWith('r.no-waf'))).toBe(false);
   });
 });

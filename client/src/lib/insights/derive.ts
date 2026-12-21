@@ -27,10 +27,9 @@ function estimateCost(graph: ArchitectureGraph): CostEstimate {
     const item = fn(s);
     if (item.monthly > 0) lineItems.push(item);
   }
-  // include data transfer + misc baseline
-  lineItems.push({ name: 'Data Transfer', monthly: 3400 });
-  lineItems.push({ name: 'EC2 / EKS', monthly: 3050 });
-  lineItems.push({ name: 'Others', monthly: 2000 });
+  // No invented baselines (data transfer, "others", ...): the estimate covers
+  // only modelled services, using coarse per-type list prices. It is an
+  // indicative relative figure, not a quote — see `basis`.
 
   const aggregated = new Map<string, number>();
   for (const li of lineItems) {
@@ -44,7 +43,14 @@ function estimateCost(graph: ArchitectureGraph): CostEstimate {
   // truncated to the top few.
   const monthlyTotal = ranked.reduce((sum, t) => sum + t.monthly, 0);
   const topContributors = ranked.slice(0, 5);
-  return { monthlyTotal, currency: 'USD', topContributors };
+  return {
+    monthlyTotal,
+    currency: 'USD',
+    topContributors,
+    basis: 'indicative',
+    lineItemCount: ranked.length,
+    excludes: ['data transfer', 'storage volume', 'licensing', 'support', 'reserved/committed discounts'],
+  };
 }
 
 function tradeoffInsights(graph: ArchitectureGraph): Insight[] {
@@ -85,9 +91,11 @@ function suggestionInsights(graph: ArchitectureGraph): Insight[] {
       id: 's.replica',
       category: 'suggestion',
       severity: 'suggestion',
-      title: 'Add read replicas for PostgreSQL',
-      detail: 'Read replicas improve read scalability and reduce primary load.',
-      confidence: 'high',
+      title: `Consider read replicas for ${pgUsers.name}`,
+      detail:
+        'Heuristic: if read traffic dominates, replicas can reduce primary load. The model has no traffic data to confirm this.',
+      confidence: 'low',
+      findingKind: 'assumption',
       affectedNodeIds: [pgUsers.id],
       source: 'static',
     });
@@ -98,9 +106,11 @@ function suggestionInsights(graph: ArchitectureGraph): Insight[] {
       id: 's.gateway-cache',
       category: 'suggestion',
       severity: 'suggestion',
-      title: 'Consider API Gateway caching for catalog reads',
-      detail: 'Cache frequently-read product catalog responses at the edge.',
-      confidence: 'medium',
+      title: `Consider response caching at ${apiGw.name}`,
+      detail:
+        'Heuristic: cacheable, frequently-read responses can be served from the gateway or edge. The model does not say which endpoints are cacheable.',
+      confidence: 'low',
+      findingKind: 'assumption',
       affectedNodeIds: [apiGw.id],
       source: 'static',
     });

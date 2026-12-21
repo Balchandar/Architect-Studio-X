@@ -1,18 +1,32 @@
 import type { ArchitectureGraph } from '@/types/graph';
 import type { Insight } from '@/types/insights';
-import { validationRules } from './rules';
+import { BUILT_IN_RULES } from './rules';
+import { DEFAULT_POLICY, RuleRegistry, runRules, type ValidationPolicy, type ValidationReport } from './registry';
 
+export const defaultRegistry = new RuleRegistry();
+for (const r of BUILT_IN_RULES) defaultRegistry.register(r);
+
+let activePolicy: ValidationPolicy = DEFAULT_POLICY;
+
+/** Install an organization policy (already validated with parsePolicy). */
+export function setValidationPolicy(policy: ValidationPolicy) {
+  activePolicy = policy;
+}
+export function getValidationPolicy(): ValidationPolicy {
+  return activePolicy;
+}
+
+export function validate(graph: ArchitectureGraph, policy: ValidationPolicy = activePolicy): ValidationReport {
+  return runRules(graph, defaultRegistry, policy);
+}
+
+/** Findings only — the shape used by insights, plan preview and ADR drafts. */
 export function runValidation(graph: ArchitectureGraph): Insight[] {
-  const insights: Insight[] = [];
-  for (const rule of validationRules) {
-    try {
-      insights.push(...rule(graph));
-    } catch (err) {
-      // a buggy rule should never break the engine
-      console.error('validation rule threw', err);
-    }
+  const report = validate(graph);
+  for (const r of report.runs) {
+    if (r.status === 'error') console.error(`validation rule ${r.ruleId}@${r.version} failed: ${r.error}`);
   }
-  return insights;
+  return report.findings;
 }
 
 export function summarizeBySeverity(insights: Insight[]) {
