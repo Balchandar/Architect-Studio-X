@@ -64,7 +64,7 @@ export default function NewProjectModal() {
       useGraphStore.getState().selectNode(null);
       useGraphStore.getState().selectConnection(null);
       useGraphStore.getState().highlight([]);
-      useGraphStore.getState().setGraph(nextGraph);
+      useGraphStore.getState().setGraph(nextGraph, { lineage: 'new' });
       useGraphStore.getState().resetHistory();
       useVersionStore.getState().clearAll();
       useMutationStore.getState().clearAll();

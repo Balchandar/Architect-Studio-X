@@ -30,6 +30,11 @@ const iconByKind: Record<ArchitectureEventKind, typeof Activity> = {
   'plan.proposed': Bot,
   'plan.approved': Check,
   'plan.rejected': X,
+  'plan.reverted': GitCommit,
+  'plan.conflict': X,
+  'workspace.loaded': Save,
+  'workspace.imported': Save,
+  'workspace.recovered': ShieldCheck,
   'ai.suggestion': Sparkles,
 };
 

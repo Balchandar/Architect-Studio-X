@@ -32,6 +32,7 @@ const MUTATION_TONE: Record<GraphMutation['action'], 'add' | 'remove' | 'update'
   update_connection: 'update',
   update_runtime: 'update',
   update_security: 'update',
+  update_metadata: 'update',
 };
 
 export default function MutationApprovalModal() {

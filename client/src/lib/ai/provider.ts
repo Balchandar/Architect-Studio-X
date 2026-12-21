@@ -11,6 +11,8 @@ export interface PlannerRequest {
   intent: IntentState;
   graph: ArchitectureGraph;
   prompt: string;
+  /** Cancels the in-flight provider request. */
+  signal?: AbortSignal;
 }
 
 export interface AIProvider {

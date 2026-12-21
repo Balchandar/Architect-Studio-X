@@ -7,9 +7,8 @@
 // AI never bypasses this. The user can also manually approve template loads
 // or hand-built plans through the same path.
 
-import { applyLayout } from '@/lib/graph/layout';
 import { runValidation } from '@/lib/validation/engine';
-import { affectedNodeIds, applyPlan } from '@/lib/graph/mutations';
+import { affectedNodeIds, applyPlan, planBaseOf } from '@/lib/graph/mutations';
 import { adrFromPlan } from '@/lib/insights/adr';
 import { useGraphStore } from '@/store/graphStore';
 import { useMutationStore } from '@/store/mutationStore';
@@ -115,7 +114,9 @@ export function previewPlan(plan: MutationPlan): PlanPreview {
   const graph = useGraphStore.getState().graph;
   const before = runValidation(graph);
   const beforeIds = new Set(before.map((i) => i.id));
-  const { graph: next, result } = applyPlan(graph, plan);
+  // Same precondition as approval: a plan composed against a different graph
+  // is shown as blocked, so the reviewer never approves a stale diff.
+  const { graph: next, result } = applyPlan(graph, plan, { enforceBase: true });
   if (!result.ok) {
     return {
       plan,
@@ -141,7 +142,15 @@ export function previewPlan(plan: MutationPlan): PlanPreview {
   };
 }
 
-export function proposePlan(plan: MutationPlan) {
+/**
+ * Deposit a plan for human review. `baseGraph` is the graph the plan was
+ * composed against; if the plan carries no base (hand-built plans) it is
+ * stamped from `baseGraph` or, failing that, the current graph.
+ */
+export function proposePlan(plan: MutationPlan, baseGraph?: ArchitectureGraph) {
+  if (!plan.base) {
+    plan = { ...plan, base: planBaseOf(baseGraph ?? useGraphStore.getState().graph) };
+  }
   useMutationStore.getState().setPending(plan);
   useVersionStore
     .getState()
@@ -160,19 +169,32 @@ export function approvePending() {
   const beforeGraph = JSON.parse(JSON.stringify(gs.graph)) as typeof gs.graph;
   const result = gs.applyPlanToGraph(plan);
   if (!result.ok) {
+    if (result.conflict) {
+      useVersionStore
+        .getState()
+        .pushEvent('plan.conflict', `Blocked stale plan: ${plan.summary}`, 'system', {
+          planId: plan.id,
+          planBase: plan.base,
+          currentHash: result.beforeHash,
+        });
+    }
     useUIStore
       .getState()
-      .showToast(`Plan rejected: ${result.errors[0]?.message ?? 'unknown'}`, 'error');
+      .showToast(`Plan not applied: ${result.errors[0]?.message ?? 'unknown'}`, 'error');
     return { ok: false, error: result.errors[0]?.message };
   }
-  // Auto-layout to avoid stale positions for newly added services.
-  useGraphStore.setState({ graph: applyLayout(useGraphStore.getState().graph) });
+  // Auto-layout positions new services (projection state only — does not
+  // change the semantic hash).
+  useGraphStore.getState().autoLayout();
   ms.setUndoSnapshot({ graph: beforeGraph, planSummary: plan.summary });
   ms.recordDecision({
     plan,
     status: 'approved',
     decidedAt: new Date().toISOString(),
     result,
+    beforeHash: result.beforeHash,
+    afterHash: result.afterHash,
+    revision: result.revision,
   });
   ms.setPending(null);
 
@@ -211,7 +233,14 @@ export function approvePending() {
       'plan.approved',
       `Approved & applied: ${plan.summary} (${result.applied.length} mutations) → ${v.label}`,
       plan.source === 'ai' ? 'ai' : 'user',
-      { planId: plan.id, versionId: v.id },
+      {
+        planId: plan.id,
+        versionId: v.id,
+        beforeHash: result.beforeHash,
+        afterHash: result.afterHash,
+        revision: result.revision,
+        provenance: plan.provenance,
+      },
     );
   for (const m of result.applied) {
     useVersionStore
@@ -253,11 +282,11 @@ export function undoLastApply(): boolean {
     useUIStore.getState().showToast('Nothing to undo', 'info');
     return false;
   }
-  useGraphStore.getState().setGraph(snap.graph);
+  useGraphStore.getState().setGraph(snap.graph, { lineage: 'continue' });
   ms.setUndoSnapshot(null);
   useVersionStore
     .getState()
-    .pushEvent('plan.rejected', `Undid: ${snap.planSummary}`, 'user');
+    .pushEvent('plan.reverted', `Undid: ${snap.planSummary}`, 'user');
   useUIStore.getState().showToast(`Undid "${snap.planSummary}"`, 'info');
   return true;
 }

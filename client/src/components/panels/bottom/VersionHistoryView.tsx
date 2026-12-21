@@ -51,7 +51,7 @@ export default function VersionHistoryView() {
                   onDoubleClick={() => {
                     const restored = restoreVersion(v.id);
                     if (restored) {
-                      setGraph(restored);
+                      setGraph(restored, { lineage: 'continue' });
                       showToast(`Restored ${v.label}`, 'success');
                     }
                   }}

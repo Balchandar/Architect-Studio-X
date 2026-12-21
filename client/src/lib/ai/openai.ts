@@ -15,49 +15,14 @@ import {
   parsePlanResponse,
   rawPlanToPlan,
 } from './planner';
+import { PROMPT_VERSION, postAI } from './transport';
 import { runValidation } from '@/lib/validation/engine';
 
 export interface OpenAICompatibleConfig {
-  // Channel routes the server-side proxy to the right backend (openai,
-  // openrouter, azure, ollama-openai, custom). Always required.
+  // Channel routes the server-side proxy to a backend configured by the
+  // operator. The browser cannot choose upstream URLs.
   channel: 'openai' | 'openrouter' | 'azure' | 'custom';
-  baseURL?: string; // e.g. https://api.openai.com/v1
   model: string;
-}
-
-async function chatJSON(
-  channel: string,
-  baseURL: string | undefined,
-  model: string,
-  system: string,
-  user: string,
-  signal?: AbortSignal,
-): Promise<string> {
-  const res = await fetch('/api/ai/chat', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      channel,
-      baseURL,
-      model,
-      messages: [
-        { role: 'system', content: system },
-        { role: 'user', content: user },
-      ],
-      response_format: { type: 'json_object' },
-      temperature: 0.2,
-    }),
-    signal,
-  });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`AI chat failed: ${res.status} ${text}`);
-  }
-  const data = (await res.json()) as { content?: string };
-  if (typeof data.content !== 'string') {
-    throw new Error('AI chat returned no content');
-  }
-  return data.content;
 }
 
 export function createOpenAIProvider(
@@ -81,23 +46,48 @@ export function createOpenAIProvider(
     async plan(req: PlannerRequest): Promise<MutationPlan> {
       try {
         const user = buildUserPrompt(req);
-        const text = await chatJSON(
-          cfg.channel,
-          cfg.baseURL,
-          cfg.model,
-          PLANNER_SYSTEM_PROMPT,
-          user,
+        const res = await postAI(
+          '/api/ai/chat',
+          {
+            channel: cfg.channel,
+            model: cfg.model,
+            messages: [
+              { role: 'system', content: PLANNER_SYSTEM_PROMPT },
+              { role: 'user', content: user },
+            ],
+            response_format: { type: 'json_object' },
+            temperature: 0.2,
+          },
+          { signal: req.signal },
         );
-        const raw = parsePlanResponse(text);
-        return rawPlanToPlan(raw, req.graph, 'ai');
+        const raw = parsePlanResponse(res.content);
+        const plan = rawPlanToPlan(raw, req.graph, 'ai');
+        return {
+          ...plan,
+          provenance: {
+            provider: cfg.channel,
+            model: cfg.model,
+            promptVersion: PROMPT_VERSION,
+            correlationId: res.correlationId,
+            usage: res.usage,
+          },
+        };
       } catch (err) {
-        console.warn('AI plan fell back to deterministic planner:', err);
+        if (req.signal?.aborted) throw err;
+        // Explicit, visible fallback: the plan is labelled as coming from the
+        // offline Demo Planner, never passed off as the requested model's.
         const plan = await fallback.plan(req);
         return {
           ...plan,
+          provenance: {
+            provider: 'demo-planner',
+            promptVersion: PROMPT_VERSION,
+            fallbackFrom: `${cfg.channel}:${cfg.model}`,
+            fallbackReason: (err as Error).message,
+          },
           warnings: [
             ...(plan.warnings ?? []),
-            `Real provider unavailable: ${(err as Error).message}`,
+            `${cfg.channel} provider unavailable (${(err as Error).message}); this plan was produced by the offline Demo Planner.`,
           ],
         };
       }

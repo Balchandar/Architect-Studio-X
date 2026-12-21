@@ -28,8 +28,11 @@ export function usePlanner() {
     setError(null);
     try {
       const provider = getProvider(intent.model);
+      // `graph` is the snapshot the provider plans against; proposePlan stamps
+      // it as the plan's base so edits made while the model was thinking are
+      // detected as a conflict instead of being silently overridden.
       const plan = await provider.plan({ intent, graph, prompt: trimmed });
-      proposePlan(plan);
+      proposePlan(plan, graph);
       const summary =
         plan.mutations.length === 0
           ? 'Plan ready (no mutations needed)'

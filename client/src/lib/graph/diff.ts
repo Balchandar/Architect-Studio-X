@@ -22,6 +22,7 @@ const SEMANTIC_SERVICE_FIELDS: (keyof ServiceNode)[] = [
   'exposure',
   'observability',
   'group',
+  'description',
 ];
 
 function describeServiceFieldChange(
@@ -49,6 +50,8 @@ function describeServiceFieldChange(
       return `category changed: ${b} → ${a}`;
     case 'group':
       return `regrouped: ${b ?? '—'} → ${a ?? '—'}`;
+    case 'description':
+      return 'description changed';
     default:
       return `${String(field)} changed`;
   }
@@ -92,6 +95,8 @@ function describeConnectionChange(
   after: Connection,
 ): string | null {
   const parts: string[] = [];
+  if (before.source !== after.source) parts.push(`source ${before.source} → ${after.source}`);
+  if (before.target !== after.target) parts.push(`target ${before.target} → ${after.target}`);
   if (before.protocol !== after.protocol) {
     parts.push(`protocol ${before.protocol} → ${after.protocol}`);
   }

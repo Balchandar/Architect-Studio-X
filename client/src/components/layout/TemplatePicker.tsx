@@ -23,7 +23,7 @@ export default function TemplatePicker() {
     const tpl = architectureTemplates.find((t) => t.id === id);
     if (!tpl) return;
     const next = applyLayout(tpl.build());
-    setGraph(next);
+    setGraph(next, { lineage: 'continue' });
     // Templates land idle; user runs Validate explicitly to review them.
     markIdle();
     pushEvent('graph.template_loaded', `Loaded template: ${tpl.name}`, 'user', {

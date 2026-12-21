@@ -26,6 +26,11 @@ export type ArchitectureEventKind =
   | 'plan.proposed'
   | 'plan.approved'
   | 'plan.rejected'
+  | 'plan.reverted'
+  | 'plan.conflict'
+  | 'workspace.loaded'
+  | 'workspace.imported'
+  | 'workspace.recovered'
   | 'ai.suggestion';
 
 export type EventActor = 'user' | 'ai' | 'system';

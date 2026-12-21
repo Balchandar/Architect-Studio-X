@@ -2,18 +2,14 @@ import { create } from 'zustand';
 import type { ArchitectureGraph, Connection, ServiceNode } from '@/types/graph';
 import type { GraphMutation, MutationPlan, MutationResult } from '@/types/mutations';
 import { applyLayout } from '@/lib/graph/layout';
-import {
-  applyMutation,
-  applyMutations,
-  applyPlan,
-  createMutation,
-} from '@/lib/graph/mutations';
+import { applyPlan, commitMutations, createMutation } from '@/lib/graph/mutations';
+import { graphRevision } from '@/lib/graph/integrity';
 
 /** Build a fresh, empty graph for "New Project" workflows. */
 export function createEmptyGraph(name = 'Untitled Project'): ArchitectureGraph {
   const now = new Date().toISOString();
   return {
-    metadata: { name, description: '', createdAt: now, updatedAt: now },
+    metadata: { name, description: '', createdAt: now, updatedAt: now, revision: 0 },
     services: [],
     connections: [],
     constraints: [],
@@ -43,9 +39,17 @@ interface GraphState {
   past: ArchitectureGraph[];
   future: ArchitectureGraph[];
 
-  // Source-of-truth API. Everything that mutates the graph must go through
-  // one of these. Direct setState is a code smell.
-  setGraph: (graph: ArchitectureGraph, opts?: { history?: boolean }) => void;
+  // Source-of-truth API. Semantic edits go through the executor
+  // (apply*ToGraph and the convenience wrappers). `setGraph` is the one
+  // DOCUMENT REPLACEMENT path (new project, template, restore, load, undo of
+  // an applied plan) — it swaps which document is open rather than editing
+  // it, and is recorded as an event by its callers.
+  //   lineage 'new'      → a new project; revision taken from the incoming graph
+  //   lineage 'continue' → same project; revision = current + 1 (monotonic)
+  setGraph: (
+    graph: ArchitectureGraph,
+    opts?: { history?: boolean; lineage?: 'new' | 'continue' },
+  ) => void;
   setGraphName: (name: string) => void;
   autoLayout: () => void;
   selectNode: (id: string | null) => void;
@@ -105,25 +109,18 @@ export const useGraphStore = create<GraphState>((set, get) => {
     future: [],
 
     setGraph: (graph, opts) => {
-      // Project loads (blank, template, undo, restore) reset history. Manual
-      // setGraph callers can opt into history with { history: true }.
+      // Document replacements reset undo history unless asked otherwise.
       if (opts?.history) pushHistory();
       else set({ past: [], future: [] });
-      set({
-        graph: { ...graph, metadata: { ...graph.metadata, updatedAt: new Date().toISOString() } },
-      });
+      const revision =
+        opts?.lineage === 'continue' ? graphRevision(get().graph) + 1 : graphRevision(graph);
+      set({ graph: { ...graph, metadata: { ...graph.metadata, revision } } });
       bumpRev();
     },
 
     setGraphName: (name) => {
-      pushHistory();
-      set((s) => ({
-        graph: {
-          ...s.graph,
-          metadata: { ...s.graph.metadata, name, updatedAt: new Date().toISOString() },
-        },
-      }));
-      bumpRev();
+      const m = createMutation('update_metadata', { name }, { source: 'user' });
+      get().applyMutationToGraph(m);
     },
 
     autoLayout: () => set({ graph: applyLayout(get().graph) }),
@@ -133,25 +130,10 @@ export const useGraphStore = create<GraphState>((set, get) => {
     highlight: (ids) => set({ highlightedNodeIds: ids }),
     resetHistory: () => set({ past: [], future: [] }),
 
-    applyMutationToGraph: (mutation) => {
-      try {
-        const before = get().graph;
-        const next = applyMutation(before, mutation);
-        pushHistory();
-        set({ graph: next });
-        bumpRev();
-        return { ok: true, applied: [mutation], errors: [] };
-      } catch (err) {
-        return {
-          ok: false,
-          applied: [],
-          errors: [{ mutationId: mutation.id, message: (err as Error).message }],
-        };
-      }
-    },
+    applyMutationToGraph: (mutation) => get().applyMutationsToGraph([mutation]),
 
     applyMutationsToGraph: (mutations) => {
-      const { graph: next, result } = applyMutations(get().graph, mutations);
+      const { graph: next, result } = commitMutations(get().graph, mutations);
       if (result.ok) {
         pushHistory();
         set({ graph: next });
@@ -161,7 +143,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
     },
 
     applyPlanToGraph: (plan) => {
-      const { graph: next, result } = applyPlan(get().graph, plan);
+      // Approval path: the plan's base precondition is always enforced.
+      const { graph: next, result } = applyPlan(get().graph, plan, { enforceBase: true });
       if (result.ok) {
         pushHistory();
         set({ graph: next });
@@ -177,7 +160,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
       set({
         past: past.slice(0, -1),
         future: [clone(graph), ...get().future].slice(0, HISTORY_LIMIT),
-        graph: prev,
+        graph: { ...prev, metadata: { ...prev.metadata, revision: graphRevision(graph) + 1 } },
         selectedNodeId: null,
         selectedConnectionId: null,
       });
@@ -192,7 +175,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
       set({
         past: [...get().past, clone(graph)].slice(-HISTORY_LIMIT),
         future: future.slice(1),
-        graph: next,
+        graph: { ...next, metadata: { ...next.metadata, revision: graphRevision(graph) + 1 } },
         selectedNodeId: null,
         selectedConnectionId: null,
       });
@@ -226,11 +209,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
         },
         { source: 'user' },
       );
-      const before = get().graph.services.length;
       const result = get().applyMutationToGraph(m);
       if (!result.ok) throw new Error(result.errors[0]?.message ?? 'add_service failed');
-      const created = get().graph.services[before];
-      return created?.id ?? '';
+      return m.payload.service.id ?? '';
     },
 
     removeService: (id) => {
@@ -264,10 +245,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
         { connection: { id, ...rest } },
         { source: 'user' },
       );
-      const beforeCount = get().graph.connections.length;
       const result = get().applyMutationToGraph(m);
       if (!result.ok) throw new Error(result.errors[0]?.message ?? 'add_connection failed');
-      return get().graph.connections[beforeCount]?.id ?? '';
+      return m.payload.connection.id ?? '';
     },
 
     removeConnection: (id) => {

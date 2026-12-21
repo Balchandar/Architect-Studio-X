@@ -12,45 +12,11 @@ import {
   parsePlanResponse,
   rawPlanToPlan,
 } from './planner';
+import { PROMPT_VERSION, postAI } from './transport';
 import { runValidation } from '@/lib/validation/engine';
 
 export interface OllamaConfig {
-  baseURL?: string; // default http://localhost:11434 (server-side)
-  model: string; // e.g. qwen2.5, llama3.1, deepseek-r1, mistral
-  timeoutMs?: number;
-}
-
-async function ollamaChat(cfg: OllamaConfig, system: string, user: string): Promise<string> {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), cfg.timeoutMs ?? 60_000);
-  try {
-    const res = await fetch('/api/ai/ollama', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        baseURL: cfg.baseURL,
-        model: cfg.model,
-        messages: [
-          { role: 'system', content: system },
-          { role: 'user', content: user },
-        ],
-        format: 'json',
-        options: { temperature: 0.2 },
-      }),
-      signal: ctrl.signal,
-    });
-    if (!res.ok) {
-      const t = await res.text();
-      throw new Error(`Ollama failed: ${res.status} ${t}`);
-    }
-    const data = (await res.json()) as { content?: string };
-    if (typeof data.content !== 'string') {
-      throw new Error('Ollama returned no content');
-    }
-    return data.content;
-  } finally {
-    clearTimeout(timer);
-  }
+  model: string; // e.g. qwen2.5, llama3.1 — upstream URL is server config only
 }
 
 export function createOllamaProvider(model = 'llama3.1'): AIProvider {
@@ -69,17 +35,45 @@ export function createOllamaProvider(model = 'llama3.1'): AIProvider {
     async plan(req: PlannerRequest): Promise<MutationPlan> {
       try {
         const user = buildUserPrompt(req);
-        const text = await ollamaChat(cfg, PLANNER_SYSTEM_PROMPT, user);
-        const raw = parsePlanResponse(text);
-        return rawPlanToPlan(raw, req.graph, 'ai');
+        const res = await postAI(
+          '/api/ai/ollama',
+          {
+            model: cfg.model,
+            messages: [
+              { role: 'system', content: PLANNER_SYSTEM_PROMPT },
+              { role: 'user', content: user },
+            ],
+            format: 'json',
+            options: { temperature: 0.2 },
+          },
+          { signal: req.signal, timeoutMs: 120_000 },
+        );
+        const raw = parsePlanResponse(res.content);
+        const plan = rawPlanToPlan(raw, req.graph, 'ai');
+        return {
+          ...plan,
+          provenance: {
+            provider: 'ollama',
+            model: cfg.model,
+            promptVersion: PROMPT_VERSION,
+            correlationId: res.correlationId,
+            usage: res.usage,
+          },
+        };
       } catch (err) {
-        console.warn('Ollama plan fell back to deterministic planner:', err);
+        if (req.signal?.aborted) throw err;
         const plan = await fallback.plan(req);
         return {
           ...plan,
+          provenance: {
+            provider: 'demo-planner',
+            promptVersion: PROMPT_VERSION,
+            fallbackFrom: `ollama:${cfg.model}`,
+            fallbackReason: (err as Error).message,
+          },
           warnings: [
             ...(plan.warnings ?? []),
-            `Ollama unavailable: ${(err as Error).message}`,
+            `Ollama unavailable (${(err as Error).message}); this plan was produced by the offline Demo Planner.`,
           ],
         };
       }

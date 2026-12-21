@@ -103,6 +103,10 @@ export interface GraphMetadata {
   /** Regions this architecture declares it spans. Populated by add_region
    *  (including when no specific services are relabeled). */
   regions?: Region[];
+  /** Monotonic document revision. Incremented once per committed mutation
+   *  batch (plan or single edit) and per document replacement. Optional for
+   *  backward compatibility with v1 workspaces (missing = 0). */
+  revision?: number;
 }
 
 export interface ArchitectureGraph {

@@ -158,6 +158,7 @@ function deterministicPlan(req: PlannerRequest): MutationPlan {
       'Deterministic mock planner. Configure a real Ollama or OpenAI-compatible provider for richer plans.',
     source: 'ai',
     warnings: warnings.length ? warnings : undefined,
+    base: graph,
   });
 }
 
@@ -175,7 +176,10 @@ export function createMockProvider(id: AIModel = 'auto'): AIProvider {
     },
     async plan(req: PlannerRequest): Promise<MutationPlan> {
       await wait(140);
-      return deterministicPlan(req);
+      return {
+        ...deterministicPlan(req),
+        provenance: { provider: 'demo-planner', promptVersion: 'deterministic-v1' },
+      };
     },
     async summarize(graph: ArchitectureGraph): Promise<string> {
       const services = graph.services.length;

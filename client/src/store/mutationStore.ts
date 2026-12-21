@@ -11,6 +11,10 @@ export interface ApprovalRecord {
   status: 'approved' | 'rejected';
   decidedAt: string;
   result?: MutationResult;
+  /** Semantic hashes of the graph before/after apply (approved only). */
+  beforeHash?: string;
+  afterHash?: string;
+  revision?: number;
 }
 
 import type { ArchitectureGraph } from '@/types/graph';

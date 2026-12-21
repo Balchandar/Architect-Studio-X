@@ -16,6 +16,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useGraphStore } from '@/store/graphStore';
+import { useUIStore } from '@/store/uiStore';
 import type { ArchitectureGraph } from '@/types/graph';
 import ServiceNodeView from './ServiceNodeView';
 import GroupNodeView from './GroupNodeView';
@@ -120,13 +121,17 @@ function CanvasInner() {
   const handleConnect = useCallback(
     (params: RFConnection) => {
       if (!params.source || !params.target) return;
-      addConnection({
+      try {
+        addConnection({
         source: params.source,
         target: params.target,
         protocol: 'https',
         direction: 'unidirectional',
         encryption: 'tls',
-      });
+        });
+      } catch (err) {
+        useUIStore.getState().showToast(`Cannot connect: ${(err as Error).message}`, 'error');
+      }
     },
     [addConnection],
   );
