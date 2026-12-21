@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import { nanoid } from 'nanoid';
+import { useAuditStore } from './auditStore';
+import { semanticHash } from '@/lib/graph/integrity';
 import type { ArchitectureGraph } from '@/types/graph';
 import type {
   ArchitectureEvent,
@@ -59,6 +61,13 @@ export const useVersionStore = create<VersionState>((set, get) => ({
       compareRightId: next.id,
     });
     get().pushEvent('version.saved', `Saved ${next.label}: ${next.message}`, 'user');
+    useAuditStore.getState().append({
+      type: 'version.saved',
+      planId: opts?.planId,
+      newRevision: graph.metadata.revision,
+      afterHash: semanticHash(graph),
+      evidence: { versionId: next.id, label: next.label },
+    });
     return next;
   },
 
@@ -66,6 +75,11 @@ export const useVersionStore = create<VersionState>((set, get) => ({
     const v = get().versions.find((x) => x.id === id);
     if (!v) return null;
     get().pushEvent('version.restored', `Restored ${v.label}`, 'user');
+    useAuditStore.getState().append({
+      type: 'version.restored',
+      afterHash: semanticHash(v.graph),
+      evidence: { versionId: v.id, label: v.label },
+    });
     return clone(v.graph);
   },
 

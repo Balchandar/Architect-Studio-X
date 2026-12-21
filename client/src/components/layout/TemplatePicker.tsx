@@ -10,6 +10,7 @@ import { useVersionStore } from '@/store/versionStore';
 import { useUIStore } from '@/store/uiStore';
 import { useInsightsStore } from '@/store/insightsStore';
 import { applyLayout } from '@/lib/graph/layout';
+import { useAuditStore } from '@/store/auditStore';
 
 export default function TemplatePicker() {
   const [open, setOpen] = useState(false);
@@ -26,6 +27,7 @@ export default function TemplatePicker() {
     setGraph(next, { lineage: 'continue' });
     // Templates land idle; user runs Validate explicitly to review them.
     markIdle();
+    useAuditStore.getState().append({ type: 'document.replaced', evidence: { templateId: tpl.id } });
     pushEvent('graph.template_loaded', `Loaded template: ${tpl.name}`, 'user', {
       templateId: tpl.id,
       previousName: graph.metadata.name,

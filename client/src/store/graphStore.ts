@@ -30,6 +30,13 @@ interface GraphState {
    *  node drags, auto-layout — deliberately leave it untouched so downstream
    *  subscribers (e.g. the insights store) can ignore them. */
   semanticRev: number;
+  /** Last committed semantic change (for audit subscribers). */
+  lastCommit: {
+    seq: number;
+    mutations: GraphMutation[];
+    result: MutationResult;
+    planId?: string;
+  } | null;
   selectedNodeId: string | null;
   selectedConnectionId: string | null;
   highlightedNodeIds: string[];
@@ -102,6 +109,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
   return {
     graph: initialGraph,
     semanticRev: 0,
+    lastCommit: null,
     selectedNodeId: null,
     selectedConnectionId: null,
     highlightedNodeIds: [],
@@ -136,7 +144,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
       const { graph: next, result } = commitMutations(get().graph, mutations);
       if (result.ok) {
         pushHistory();
-        set({ graph: next });
+        set((s) => ({ graph: next, lastCommit: { seq: (s.lastCommit?.seq ?? 0) + 1, mutations, result } }));
         bumpRev();
       }
       return result;
@@ -147,7 +155,10 @@ export const useGraphStore = create<GraphState>((set, get) => {
       const { graph: next, result } = applyPlan(get().graph, plan, { enforceBase: true });
       if (result.ok) {
         pushHistory();
-        set({ graph: next });
+        set((s) => ({
+          graph: next,
+          lastCommit: { seq: (s.lastCommit?.seq ?? 0) + 1, mutations: plan.mutations, result, planId: plan.id },
+        }));
         bumpRev();
       }
       return result;

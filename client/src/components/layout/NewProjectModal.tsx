@@ -18,7 +18,7 @@ import { useMutationStore } from '@/store/mutationStore';
 import { useUIStore } from '@/store/uiStore';
 import { useVersionStore } from '@/store/versionStore';
 import { useADRStore } from '@/store/adrStore';
-import { clearWorkspace } from '@/lib/persistence/workspace';
+import { startNewProject } from '@/store/workspaceSession';
 
 type Mode = 'choose' | 'templates';
 
@@ -59,29 +59,9 @@ export default function NewProjectModal() {
   ) => {
     close();
     queueMicrotask(() => {
-      // Wipe the persisted workspace so the new project starts clean.
-      clearWorkspace();
-      useGraphStore.getState().selectNode(null);
-      useGraphStore.getState().selectConnection(null);
-      useGraphStore.getState().highlight([]);
-      useGraphStore.getState().setGraph(nextGraph, { lineage: 'new' });
-      useGraphStore.getState().resetHistory();
-      useVersionStore.getState().clearAll();
-      useMutationStore.getState().clearAll();
-      useADRStore.getState().clearAll();
-      if (kind === 'blank') {
-        // Blank workspace = truly empty intent. Template flow keeps the
-        // user's existing intent so they can iterate from it.
-        useIntentStore.getState().clearInputs();
-      }
-      // New workspaces start idle — user runs Validate when they want a review.
-      useInsightsStore.getState().markIdle();
-      // Fresh project — dirty flag resets.
-      useUIStore.getState().setDirty(false);
-      useVersionStore
-        .getState()
-        .pushEvent('graph.template_loaded', label, 'user', { kind, ...meta });
-      useUIStore.getState().showToast(label, 'success');
+      // The previous project is backed up before anything is cleared.
+      const ok = startNewProject(nextGraph, { keepIntent: kind === 'template', label, meta: { kind, ...meta } });
+      if (ok) useUIStore.getState().showToast(`${label} — previous project backed up`, 'success');
     });
   };
 

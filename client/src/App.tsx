@@ -12,11 +12,7 @@ import SettingsModal from '@/components/layout/SettingsModal';
 import ComposeBar from '@/components/compose/ComposeBar';
 import { useUIStore } from '@/store/uiStore';
 import { useGraphStore } from '@/store/graphStore';
-import { useVersionStore } from '@/store/versionStore';
-import { useADRStore } from '@/store/adrStore';
-import { useIntentStore } from '@/store/intentStore';
-import { useMutationStore } from '@/store/mutationStore';
-import { loadWorkspace, saveWorkspace } from '@/lib/persistence/workspace';
+import { initWorkspaceSession } from '@/store/workspaceSession';
 
 export default function App() {
   const leftOpen = useUIStore((s) => s.leftPanelOpen);
@@ -30,26 +26,9 @@ export default function App() {
     else root.classList.remove('light');
   }, [theme]);
 
-  // Restore workspace from localStorage on first mount, if any.
-  useEffect(() => {
-    const snap = loadWorkspace();
-    if (!snap) return;
-    if (snap.graph) useGraphStore.setState({ graph: snap.graph });
-    if (snap.versions || snap.events) {
-      useVersionStore.setState({
-        versions: snap.versions ?? [],
-        events: snap.events ?? [],
-        compareLeftId: snap.versions?.at(-2)?.id ?? null,
-        compareRightId: snap.versions?.at(-1)?.id ?? null,
-      });
-    }
-    if (snap.adrDrafts) useADRStore.setState({ drafts: snap.adrDrafts });
-    if (snap.intent) useIntentStore.setState(snap.intent);
-    if (snap.plannerPrompt !== undefined)
-      useMutationStore.setState({ plannerPrompt: snap.plannerPrompt });
-    // Loaded from disk → not dirty until the user makes a manual change.
-    useUIStore.getState().setDirty(false);
-  }, []);
+  // Load the persisted workspace (validated, migrated, recovered if needed)
+  // and start autosave. Persistence errors are surfaced, never swallowed.
+  useEffect(() => initWorkspaceSession(), []);
 
   // Mark workspace as dirty on graph changes (manual edits).
   useEffect(() => {
@@ -63,60 +42,6 @@ export default function App() {
       }
     });
     return unsub;
-  }, []);
-
-  // Auto-persist a workspace snapshot. Debounced so we don't write to
-  // localStorage on every keystroke. The snapshot mirrors the conceptual
-  // `.asx` project state.
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const schedule = () => {
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(() => {
-        const graph = useGraphStore.getState().graph;
-        const { versions, events } = useVersionStore.getState();
-        const adrDrafts = useADRStore.getState().drafts;
-        const { plannerPrompt } = useMutationStore.getState();
-        const intent = useIntentStore.getState();
-        saveWorkspace({
-          version: 1,
-          savedAt: new Date().toISOString(),
-          graph,
-          versions,
-          events,
-          adrDrafts,
-          intent: {
-            businessGoal: intent.businessGoal,
-            constraints: intent.constraints,
-            compliance: intent.compliance,
-            preferredStack: intent.preferredStack,
-            avoid: intent.avoid,
-            budget: intent.budget,
-            scaleUsers: intent.scaleUsers,
-            scalePeakRps: intent.scalePeakRps,
-            teamStrong: intent.teamStrong,
-            teamMedium: intent.teamMedium,
-            deploymentTargets: intent.deploymentTargets,
-            model: intent.model,
-          },
-          plannerPrompt,
-        });
-      }, 400);
-    };
-
-    const unsubGraph = useGraphStore.subscribe(schedule);
-    const unsubVersions = useVersionStore.subscribe(schedule);
-    const unsubADR = useADRStore.subscribe(schedule);
-    const unsubIntent = useIntentStore.subscribe(schedule);
-    const unsubMut = useMutationStore.subscribe(schedule);
-    return () => {
-      if (timer) clearTimeout(timer);
-      unsubGraph();
-      unsubVersions();
-      unsubADR();
-      unsubIntent();
-      unsubMut();
-    };
   }, []);
 
   return (

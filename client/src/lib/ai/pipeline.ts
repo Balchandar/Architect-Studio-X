@@ -15,6 +15,7 @@ import { useMutationStore } from '@/store/mutationStore';
 import { useVersionStore } from '@/store/versionStore';
 import { useUIStore } from '@/store/uiStore';
 import { useADRStore } from '@/store/adrStore';
+import { useAuditStore } from '@/store/auditStore';
 import type { ArchitectureGraph } from '@/types/graph';
 import type { MutationPlan } from '@/types/mutations';
 import type { Insight } from '@/types/insights';
@@ -152,6 +153,23 @@ export function proposePlan(plan: MutationPlan, baseGraph?: ArchitectureGraph) {
     plan = { ...plan, base: planBaseOf(baseGraph ?? useGraphStore.getState().graph) };
   }
   useMutationStore.getState().setPending(plan);
+  useAuditStore.getState().append({
+    type: 'plan.proposed',
+    actorType: plan.source === 'ai' ? 'ai' : 'user',
+    planId: plan.id,
+    mutationIds: plan.mutations.map((m) => m.id),
+    previousRevision: plan.base?.revision,
+    beforeHash: plan.base?.hash,
+    correlationId: plan.provenance?.correlationId,
+    evidence: {
+      summary: plan.summary,
+      provider: plan.provenance?.provider,
+      model: plan.provenance?.model,
+      promptVersion: plan.provenance?.promptVersion,
+      fallbackFrom: plan.provenance?.fallbackFrom,
+      warnings: plan.warnings?.length ?? 0,
+    },
+  });
   useVersionStore
     .getState()
     .pushEvent('plan.proposed', `Proposed: ${plan.summary}`, plan.source === 'ai' ? 'ai' : 'user', {
@@ -170,6 +188,14 @@ export function approvePending() {
   const result = gs.applyPlanToGraph(plan);
   if (!result.ok) {
     if (result.conflict) {
+      useAuditStore.getState().append({
+        type: 'plan.conflict',
+        actorType: 'system',
+        planId: plan.id,
+        previousRevision: plan.base?.revision,
+        beforeHash: result.beforeHash,
+        evidence: { planBaseHash: plan.base?.hash },
+      });
       useVersionStore
         .getState()
         .pushEvent('plan.conflict', `Blocked stale plan: ${plan.summary}`, 'system', {
@@ -187,6 +213,18 @@ export function approvePending() {
   // change the semantic hash).
   useGraphStore.getState().autoLayout();
   ms.setUndoSnapshot({ graph: beforeGraph, planSummary: plan.summary });
+  useAuditStore.getState().append({
+    type: 'plan.approved',
+    decision: 'approved',
+    planId: plan.id,
+    mutationIds: result.applied.map((m) => m.id),
+    previousRevision: (result.revision ?? 1) - 1,
+    newRevision: result.revision,
+    beforeHash: result.beforeHash,
+    afterHash: result.afterHash,
+    correlationId: plan.provenance?.correlationId,
+    evidence: { summary: plan.summary, source: plan.source, provider: plan.provenance?.provider },
+  });
   ms.recordDecision({
     plan,
     status: 'approved',
@@ -263,6 +301,14 @@ export function rejectPending() {
     status: 'rejected',
     decidedAt: new Date().toISOString(),
   });
+  useAuditStore.getState().append({
+    type: 'plan.rejected',
+    decision: 'rejected',
+    planId: plan.id,
+    mutationIds: plan.mutations.map((m) => m.id),
+    correlationId: plan.provenance?.correlationId,
+    evidence: { summary: plan.summary },
+  });
   ms.setPending(null);
   useVersionStore
     .getState()
@@ -282,8 +328,15 @@ export function undoLastApply(): boolean {
     useUIStore.getState().showToast('Nothing to undo', 'info');
     return false;
   }
+  const prevRevision = useGraphStore.getState().graph.metadata.revision;
   useGraphStore.getState().setGraph(snap.graph, { lineage: 'continue' });
   ms.setUndoSnapshot(null);
+  useAuditStore.getState().append({
+    type: 'plan.reverted',
+    previousRevision: prevRevision,
+    newRevision: useGraphStore.getState().graph.metadata.revision,
+    evidence: { summary: snap.planSummary },
+  });
   useVersionStore
     .getState()
     .pushEvent('plan.reverted', `Undid: ${snap.planSummary}`, 'user');
