@@ -61,7 +61,7 @@ function SyntaxLine({ line }: { line: string }) {
     } else if ((m = rest.match(/^(true|false|null)/))) {
       tokens.push({ text: m[0], cls: 'text-accent-blue' });
       rest = rest.slice(m[0].length);
-    } else if ((m = rest.match(/^[{}\[\],]/))) {
+    } else if ((m = rest.match(/^[{}[\],]/))) {
       tokens.push({ text: m[0], cls: 'text-ink-3' });
       rest = rest.slice(m[0].length);
     } else if ((m = rest.match(/^\s+/))) {

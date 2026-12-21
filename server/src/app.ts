@@ -33,6 +33,9 @@ export function createApp(cfg: AppConfig, deps: AppDeps = {}) {
   const quota = new DailyQuota(store, now);
 
   const app = express();
+  // No endpoint accepts nested query objects; the simple (node:querystring)
+  // parser removes qs from the request path entirely.
+  app.set('query parser', 'simple');
   app.disable('x-powered-by');
   app.set('trust proxy', cfg.trustProxy);
 
@@ -202,7 +205,6 @@ export function createApp(cfg: AppConfig, deps: AppDeps = {}) {
 
   // Central error handler: classify, log details server-side, return a
   // generic body with the correlation ID. Never echo upstream/internal text.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     const correlationId = res.locals.correlationId;
     const e = err as { type?: string; status?: number };

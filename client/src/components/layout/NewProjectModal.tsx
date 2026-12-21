@@ -11,13 +11,8 @@ import clsx from 'clsx';
 import { applyLayout } from '@/lib/graph/layout';
 import { architectureTemplates } from '@/lib/graph/templates';
 import type { ArchitectureGraph } from '@/types/graph';
-import { createEmptyGraph, useGraphStore } from '@/store/graphStore';
-import { useInsightsStore } from '@/store/insightsStore';
-import { useIntentStore } from '@/store/intentStore';
-import { useMutationStore } from '@/store/mutationStore';
+import { createEmptyGraph } from '@/store/graphStore';
 import { useUIStore } from '@/store/uiStore';
-import { useVersionStore } from '@/store/versionStore';
-import { useADRStore } from '@/store/adrStore';
 import { startNewProject } from '@/store/workspaceSession';
 
 type Mode = 'choose' | 'templates';

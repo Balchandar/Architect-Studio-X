@@ -39,6 +39,9 @@ export default function MutationApprovalModal() {
   const pending = useMutationStore((s) => s.pending);
   const services = useGraphStore((s) => s.graph.services);
 
+  // previewPlan reads the live graph from the store; `services` is listed so
+  // the preview recomputes when the graph changes under an open plan.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const preview = useMemo(() => (pending ? previewPlan(pending) : null), [pending, services]);
 
   if (!pending || !preview) return null;

@@ -10,7 +10,7 @@ const monthlyByType: Record<string, (s: ServiceNode) => { name: string; monthly:
   }),
   cache: (s) => ({ name: s.name, monthly: 600 }),
   queue: (s) => ({ name: `${s.name} (MSK)`, monthly: 2800 }),
-  cdn: (s) => ({ name: 'CloudFront / Edge', monthly: 800 }),
+  cdn: () => ({ name: 'CloudFront / Edge', monthly: 800 }),
   gateway: (s) => ({ name: `Gateway ${s.name}`, monthly: 350 }),
   observability: (s) => ({ name: s.name, monthly: 250 }),
   security: (s) => ({ name: s.name, monthly: 150 }),

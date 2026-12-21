@@ -1,0 +1,12 @@
+# Secret-scanning config (used by CI). Extends the default ruleset.
+# Allowlist only exact, obviously fake fixture values used by the server
+# tests to prove log redaction — never whole files or directories.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake credentials in test fixtures"
+regexes = [
+  '''sk-test-secret-key-123456''',
+  '''az-key-123456''',
+]
