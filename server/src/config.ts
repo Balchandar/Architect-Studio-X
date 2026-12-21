@@ -33,7 +33,8 @@ export interface AppConfig {
   env: 'development' | 'production' | 'test';
   host: string;
   port: number;
-  trustProxy: string | false;
+  /** Hop count (number) or Express trust list ("loopback", CIDRs). */
+  trustProxy: number | string | false;
   corsAllowedOrigins: string[];
   auth: { mode: 'none' } | { mode: 'oidc'; oidc: OidcConfig };
   rateLimit: { windowMs: number; max: number };
@@ -274,11 +275,16 @@ export function loadConfig(env: Env = process.env): AppConfig {
     }
   }
 
-  let trustProxy: string | false = false;
-  if (env.TRUST_PROXY) {
+  let trustProxy: number | string | false = false;
+  const tp = env.TRUST_PROXY?.trim();
+  if (tp) {
     // Express accepts hop counts, "loopback", CIDRs. Never blanket "true".
-    if (env.TRUST_PROXY === 'true') problems.push('TRUST_PROXY=true is unsafe; use a hop count (e.g. 1) or CIDR list');
-    else trustProxy = env.TRUST_PROXY;
+    // A hop count MUST be passed as a number: Express parses a string as an
+    // address list, so "1" would be treated as an (invalid) IP.
+    if (/^true$/i.test(tp)) problems.push('TRUST_PROXY=true is unsafe; use a hop count (e.g. 1) or CIDR list');
+    else if (/^\d+$/.test(tp)) trustProxy = Number(tp);
+    else if (/^false$/i.test(tp)) trustProxy = false;
+    else trustProxy = tp;
   }
 
   const logLevel = (env.LOG_LEVEL ?? 'info') as AppConfig['logLevel'];

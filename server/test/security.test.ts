@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { generateKeyPairSync } from 'node:crypto';
+import { createHmac, generateKeyPairSync } from 'node:crypto';
 import { ConfigError, loadConfig } from '../src/config.js';
 import { redact } from '../src/log.js';
 import { baseEnv, createTestIssuer, okChat, post, startApp, validChatBody } from './helpers.js';
@@ -235,6 +235,31 @@ describe('authentication (OIDC)', () => {
       authed(issuer.sign(claims({ roles: ['superuser'] }))),
     );
     expect(unknownRole.status).toBe(403);
+    const contributor = await post(
+      `${a.url}/api/ai/chat`,
+      validChatBody(),
+      authed(issuer.sign(claims({ roles: ['contributor'] }))),
+    );
+    expect(contributor.status).toBe(200);
+  });
+
+  it('rejects symmetric (HS256) tokens even with a valid-looking structure', async () => {
+    const a = await app(oidcEnv, upstream);
+    const header = Buffer.from('{"alg":"HS256","kid":"k1","typ":"JWT"}').toString('base64url');
+    const payload = Buffer.from(JSON.stringify(claims())).toString('base64url');
+    const sig = createHmac('sha256', 'guessable').update(`${header}.${payload}`).digest('base64url');
+    expect((await post(`${a.url}/api/ai/chat`, validChatBody(), authed(`${header}.${payload}.${sig}`))).status).toBe(401);
+  });
+
+  it('refuses TRUST_PROXY=true (spoofable client IPs) and parses hop counts as numbers', async () => {
+    expect(() => loadConfig(baseEnv({ TRUST_PROXY: 'true' }))).toThrow(ConfigError);
+    expect(() => loadConfig(baseEnv({ TRUST_PROXY: 'TRUE' }))).toThrow(ConfigError);
+    expect(loadConfig(baseEnv({ TRUST_PROXY: '1' })).trustProxy).toBe(1);
+    expect(loadConfig(baseEnv({ TRUST_PROXY: 'loopback' })).trustProxy).toBe('loopback');
+    // The app must boot and serve with a hop count (Express would reject "1" as an address).
+    const a = await app(baseEnv({ TRUST_PROXY: '1' }), upstream);
+    const res = await fetch(`${a.url}/api/health`, { headers: { 'X-Forwarded-For': '203.0.113.7' } });
+    expect(res.status).toBe(200);
   });
 
   it('refuses AUTH_MODE=none in production', () => {
