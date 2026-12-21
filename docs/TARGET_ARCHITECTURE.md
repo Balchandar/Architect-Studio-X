@@ -127,7 +127,7 @@ returned by the proxy. Untrusted text (service names, intent) is passed as
 JSON data inside a delimited block; the system prompt instructs the model to
 treat it as data. Defence-in-depth is the sanitizer + approval gate, not the prompt.
 
-## 8. Performance budgets [planned — measure first]
+## 8. Performance budgets [measured — see IMPLEMENTATION_STATUS.md Phase 8]
 
 | Graph | Budget |
 |---|---|
@@ -136,7 +136,7 @@ treat it as data. Defence-in-depth is the sanitizer + approval gate, not the pro
 | 1,000 nodes | initial render < 1 s; validate < 100 ms |
 | Persistence | no full-workspace serialization on drag; debounced on semantic change only |
 
-A vitest benchmark harness on generated graphs should precede any optimization.
+Domain operations are benchmarked by `npm run bench -w client`, which runs on generated graphs. At 1,000 nodes, validation takes about 1.6 ms and a commit about 11 ms, so no optimization is warranted yet. Browser render budgets are not yet measured (roadmap E-5).
 
 ## 9. What we deliberately do not add
 

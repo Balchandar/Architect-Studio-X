@@ -186,13 +186,20 @@ them:
 
 ### Testing
 
-The repo does not yet ship a full test harness. Until it does:
+Before opening a PR, run the same gates CI runs:
 
-- Run `typecheck` and a production `build` before opening a PR.
+```bash
+npm run check          # lint + typecheck + unit/integration tests + build
+npm run e2e            # Playwright smoke against the production build
+```
+
+- Graph, workspace and validation changes need Vitest cases next to the
+  module (`*.test.ts`). For validation rules, include a positive case, a
+  negative case and a near-miss false-positive case (see
+  `docs/VALIDATION_FRAMEWORK.md` §8).
+- Server changes that touch auth, limits or upstream handling need a test
+  in `server/test/security.test.ts`.
 - For UI changes, describe what you exercised manually in the PR body.
-- If you add a pure module (graph operations, validation rules), include
-  a small inline example in the PR description that demonstrates the
-  expected behavior.
 
 ---
 

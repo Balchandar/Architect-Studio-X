@@ -20,32 +20,46 @@ public advisory will be coordinated before disclosure.
 
 ## Scope
 
-The project runs entirely on the user's machine:
+Architect Studio X has two parts:
 
-- The client is a static React app served by Vite in development.
-- The server is a thin proxy that forwards requests to the AI provider
-  configured by environment variables. API keys are read from
-  `process.env` only — never from request bodies.
-- There is no remote persistence and no telemetry.
+- **Client:** a React SPA. Workspace data lives in the browser
+  (`localStorage` key `asx.workspace.v2`, plus related backup slots) and in
+  `.asx` files the user exports. It holds no provider credentials.
+- **Server:** an API process. It proxies AI requests to providers
+  configured **only** by server environment variables, and it can serve
+  the built SPA. It authenticates requests (OIDC in production), enforces
+  RBAC, rate limits and quotas, and stores no application data.
+
+The threat model, the controls (with the tests that verify each one) and
+the residual risks are in
+[`docs/SECURITY_ASSESSMENT.md`](./docs/SECURITY_ASSESSMENT.md).
 
 In scope:
 
-- Credential leakage through the proxy or logs.
-- Prompt-injection paths that could exfiltrate environment variables.
-- XSS / unsafe HTML rendering in the canvas or panels.
-- Mutation-executor bugs that could corrupt or escape the typed graph.
+- Credential leakage through the proxy, logs or error responses.
+- SSRF, or any way to make the server call a host outside its configured
+  allowlist.
+- Authentication or authorization bypass, including bypassing rate limits
+  or quotas.
+- Prompt-injection paths that produce plans bypassing the sanitizer,
+  executor validation or the approval gate.
+- XSS or unsafe HTML rendering in the canvas or panels.
+- Workspace integrity bugs: corruption that is not detected, or data loss
+  that is not reported.
 
 Out of scope:
 
-- Issues that require the attacker to already control the user's machine.
+- Issues that require the attacker to already control the user's machine
+  or browser profile.
 - Issues in upstream AI providers (report those to the provider).
-- Behavior of unsupported / forked builds.
+- Behaviour of unsupported or forked builds.
+- Known residual risks listed in `docs/SECURITY_ASSESSMENT.md` §4 (reports
+  that improve on them are still welcome).
 
 ## Handling of secrets
 
-- API keys live only in server-side environment variables.
-- Values entered in the in-browser Settings panel are stored in
-  `localStorage` as a personal reminder and are **not** sent to the
-  server. They never leave the browser.
-- Workspace contents live in `localStorage` under `asx.workspace.v1`.
-  Clear it via `New Project → Blank` or your browser's site-data tools.
+- API keys live only in server-side environment variables. The client has
+  no key or URL inputs.
+- Older versions stored keys typed into Settings in `localStorage`
+  (`asx.providers`). Current versions delete that key on startup.
+- Server logs redact configured secrets and `Authorization` values.
