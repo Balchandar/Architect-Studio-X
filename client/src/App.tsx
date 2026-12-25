@@ -47,30 +47,32 @@ export default function App() {
   return (
     <div className="h-full w-full flex flex-col bg-bg-0 text-ink-1 overflow-hidden">
       <TopBar />
-      <div className="flex-1 flex min-h-0">
+      {/* Surfaces float on the app background with an 8px gutter; regions
+          are separated by space and elevation, not by dividing rules. */}
+      <div className="flex-1 flex min-h-0 pb-2 pr-2">
         <SideRail />
-        {/* Left panel wrapper animates width; inner content stays at a
+        {/* Wrappers animate width (panel + gutter); inner content keeps a
             fixed width so children don't reflow during the transition. */}
         <aside
-          className="shrink-0 overflow-hidden transition-[width] duration-200 ease-out border-r border-line bg-bg-1"
-          style={{ width: leftOpen ? 300 : 0 }}
+          className="shrink-0 overflow-hidden transition-[width] duration-200 ease-out"
+          style={{ width: leftOpen ? 308 : 0 }}
           aria-hidden={!leftOpen}
         >
-          <div className="w-[300px] h-full min-h-0 flex flex-col">
+          <div className="w-[300px] h-full min-h-0 flex flex-col surface">
             <LeftPanel />
           </div>
         </aside>
-        <main className="flex-1 flex flex-col min-w-0 min-h-0">
+        <main className="flex-1 flex flex-col gap-2 min-w-0 min-h-0">
           <CenterPanel />
           <BottomPanel />
           <ComposeBar />
         </main>
         <aside
-          className="shrink-0 overflow-hidden transition-[width] duration-200 ease-out border-l border-line bg-bg-1"
-          style={{ width: rightOpen ? 330 : 0 }}
+          className="shrink-0 overflow-hidden transition-[width] duration-200 ease-out flex justify-end"
+          style={{ width: rightOpen ? 348 : 0 }}
           aria-hidden={!rightOpen}
         >
-          <div className="w-[330px] h-full min-h-0 flex flex-col">
+          <div className="w-[340px] shrink-0 h-full min-h-0 flex flex-col surface">
             <RightPanel />
           </div>
         </aside>

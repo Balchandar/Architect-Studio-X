@@ -127,9 +127,9 @@ export default function LeftPanel() {
   return (
     <div className="h-full flex flex-col">
       {/* Header */}
-      <div className="px-3 py-3 flex items-center justify-between border-b border-line/70 shrink-0">
+      <div className="px-4 pt-3.5 pb-1 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
-          <span className="section-title">Requirements & Intent</span>
+          <span className="section-title">Requirements & intent</span>
           <InfoIcon title="Structured architecture intent inputs" />
         </div>
         <div className="flex items-center gap-1">
@@ -145,7 +145,7 @@ export default function LeftPanel() {
             Reset
           </button>
           <button
-            className="text-ink-3 hover:text-ink-0 inline-flex items-center justify-center w-6 h-6 rounded hover:bg-bg-3/40 transition-colors"
+            className="icon-btn"
             title="Collapse left panel"
             aria-label="Collapse left panel"
             onClick={toggleLeftPanel}
@@ -156,19 +156,20 @@ export default function LeftPanel() {
       </div>
 
       {/* Scrollable: intent inputs */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="px-3 pt-2.5 pb-1 text-[11px] text-ink-3 leading-snug">
-          Optional. Intent inputs steer AI proposals but the workspace works
-          without them.
-        </div>
+      <div className="flex-1 overflow-y-auto px-3 pb-3 space-y-2">
+        <p className="px-1 pb-1 text-[12px] text-ink-3 leading-snug">
+          Optional. Intent steers AI proposals; the workspace works without it.
+        </p>
 
-        <Section title="Constraints" defaultOpen>
+        <Section variant="card" title="Constraints" defaultOpen hint={intent.constraints.length || undefined}>
           <BulletConstraints />
         </Section>
 
         <Section
-          title="Preferred Stack"
+          variant="card"
+          title="Preferred stack"
           defaultOpen={intent.preferredStack.length > 0}
+          hint={intent.preferredStack.length || undefined}
         >
           <ChipList
             items={intent.preferredStack}
@@ -179,7 +180,7 @@ export default function LeftPanel() {
           />
         </Section>
 
-        <Section title="Avoid" defaultOpen={intent.avoid.length > 0}>
+        <Section variant="card" title="Avoid" defaultOpen={intent.avoid.length > 0} hint={intent.avoid.length || undefined}>
           <ChipList
             items={intent.avoid}
             tone="red"
@@ -190,8 +191,10 @@ export default function LeftPanel() {
         </Section>
 
         <Section
+          variant="card"
           title="Compliance"
           defaultOpen={intent.compliance.length > 0}
+          hint={intent.compliance.length || undefined}
         >
           <ChipList
             items={intent.compliance}
@@ -203,12 +206,13 @@ export default function LeftPanel() {
         </Section>
 
         <Section
+          variant="card"
           title="Scale"
           defaultOpen={Boolean(intent.scaleUsers || intent.scalePeakRps)}
         >
           <div className="space-y-2">
             <div>
-              <div className="text-2xs uppercase tracking-label text-ink-3 mb-1">Users</div>
+              <div className="field-label mb-1">Users</div>
               <AutocompleteInput
                 value={intent.scaleUsers}
                 onChange={(v) => intent.setField('scaleUsers', v)}
@@ -218,7 +222,7 @@ export default function LeftPanel() {
               />
             </div>
             <div>
-              <div className="text-2xs uppercase tracking-label text-ink-3 mb-1">
+              <div className="field-label mb-1">
                 Throughput
               </div>
               <AutocompleteInput
@@ -232,7 +236,7 @@ export default function LeftPanel() {
           </div>
         </Section>
 
-        <Section title="Budget" defaultOpen={Boolean(intent.budget)}>
+        <Section variant="card" title="Budget" defaultOpen={Boolean(intent.budget)}>
           <AutocompleteInput
             value={intent.budget}
             onChange={(v) => intent.setField('budget', v)}
@@ -244,7 +248,7 @@ export default function LeftPanel() {
       </div>
 
       {/* Footer */}
-      <div className="p-3 space-y-2 border-t border-line/70 bg-bg-1/60 shrink-0">
+      <div className="p-3 pt-2 grid grid-cols-[1fr_auto] gap-2 shrink-0 border-t border-line/60">
         <button
           className="btn btn-primary w-full !py-2"
           onClick={onValidate}
@@ -252,10 +256,10 @@ export default function LeftPanel() {
           title={blank ? 'Add at least one service to validate' : 'Run deterministic validation'}
         >
           <CheckCircle2 className="w-4 h-4" />
-          Validate Architecture
+          Validate architecture
         </button>
         <button
-          className="btn w-full !py-2"
+          className="btn !py-2"
           onClick={onSave}
           disabled={blank || !dirty}
           title={
@@ -267,7 +271,7 @@ export default function LeftPanel() {
           }
         >
           <Save className="w-4 h-4" />
-          Save Version
+          Save
         </button>
       </div>
     </div>

@@ -246,7 +246,7 @@ export default function NodeInspector() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="text-2xs uppercase tracking-label text-ink-3 mb-1">{label}</div>
+      <div className="field-label mb-1">{label}</div>
       {children}
     </div>
   );
@@ -311,7 +311,7 @@ function DependencyList({
 }) {
   return (
     <div>
-      <div className="text-2xs uppercase tracking-label text-ink-3 mb-1">{label}</div>
+      <div className="field-label mb-1">{label}</div>
       {entries.length === 0 ? (
         <div className="text-[11px] text-ink-3">none</div>
       ) : (

@@ -24,6 +24,11 @@ export default {
           red: token('red'),
           pink: token('pink'),
         },
+        panel: token('panel'),
+        card: token('card'),
+        'card-border': token('card-border'),
+        control: token('control'),
+        canvas: token('canvas'),
         overlay: 'var(--overlay)',
       },
       fontFamily: {
@@ -38,6 +43,8 @@ export default {
         'node-hover': 'var(--shadow-node-hover)',
         'node-selected': 'var(--shadow-node-selected)',
         primary: 'var(--shadow-primary)',
+        card: 'var(--shadow-card)',
+        control: 'var(--shadow-control)',
       },
       letterSpacing: {
         label: 'var(--label-tracking)',

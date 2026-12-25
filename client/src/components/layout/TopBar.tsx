@@ -42,8 +42,8 @@ export default function TopBar() {
   };
 
   return (
-    <header className="h-12 shrink-0 flex items-center px-3 border-b border-line bg-bg-1/90 backdrop-blur z-30">
-      <div className="flex items-center gap-2 pr-3 mr-1 border-r border-line">
+    <header className="h-14 shrink-0 flex items-center pl-3 pr-2 bg-bg-0 z-30">
+      <div className="flex items-center gap-2.5 pr-4 mr-2">
         <Logo />
         <span className="text-[13px] font-semibold text-ink-0 tracking-tight">
           Architect Studio X
@@ -93,16 +93,16 @@ export default function TopBar() {
           }}
         />
         <button
-          className="btn"
+          className="btn btn-primary"
           onClick={onNewProject}
           title="Start a new project"
         >
-          <FilePlus2 className="w-3.5 h-3.5 text-accent-violet" />
-          New Project
+          <FilePlus2 className="w-3.5 h-3.5" />
+          New project
         </button>
       </div>
 
-      <div className="ml-3 flex items-center gap-0.5 pl-2 border-l border-line">
+      <div className="ml-3 flex items-center gap-0.5 p-0.5 rounded-lg bg-bg-3/70">
         <PanelToggle
           icon={PanelLeft}
           active={leftOpen}

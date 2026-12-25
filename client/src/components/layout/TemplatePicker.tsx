@@ -51,7 +51,7 @@ export default function TemplatePicker() {
         <>
           <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
           <div className="absolute right-0 mt-1 w-72 rounded-md border border-line bg-bg-1 shadow-xl z-40 overflow-hidden">
-            <div className="px-3 py-2 text-2xs uppercase tracking-label text-ink-3 border-b border-line">
+            <div className="px-3 py-2 field-label border-b border-line">
               Starter architectures
             </div>
             <ul>

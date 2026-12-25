@@ -25,7 +25,7 @@ export default function SideRail() {
   const openSettings = useUIStore((s) => s.openSettings);
 
   return (
-    <aside className="w-12 shrink-0 bg-bg-1 border-r border-line flex flex-col items-center py-3 gap-1">
+    <aside className="w-14 shrink-0 flex flex-col items-center pt-1 pb-1 gap-1">
       {items.map((it, i) => {
         const Icon = it.icon;
         const isActive = i === active;
@@ -35,13 +35,10 @@ export default function SideRail() {
             title={it.label}
             onClick={() => setActive(i)}
             className={clsx(
-              'relative w-9 h-9 inline-flex items-center justify-center rounded-md text-ink-2 hover:text-ink-0 hover:bg-bg-3 transition-colors',
-              isActive && 'text-ink-0 bg-bg-3',
+              'relative w-9 h-9 inline-flex items-center justify-center rounded-lg text-ink-2 hover:text-ink-0 hover:bg-bg-3 transition-colors',
+              isActive && 'text-accent-violet bg-panel shadow-control border border-line/70',
             )}
           >
-            {isActive && (
-              <span className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-r bg-accent-violet" />
-            )}
             <Icon className="w-[18px] h-[18px]" />
           </button>
         );

@@ -41,6 +41,14 @@
   --canvas-dots: rgb(38 42 61);
   --edge-default: rgb(58 63 92);
   --label-tracking: 0.14em;
+  /* Surface system: app (bg-0) > panel > card > control. */
+  --c-panel: 15 17 23;          /* = bg-1 */
+  --c-card: 20 22 33;           /* = bg-2 */
+  --c-card-border: 29 32 48;    /* = line-soft */
+  --c-control: 26 29 43;        /* = bg-3 */
+  --c-canvas: 10 11 16;         /* = bg-0 */
+  --shadow-card: none;
+  --shadow-control: none;
 
   --shadow-panel: 0 1px 0 rgba(255,255,255,0.02) inset, 0 0 0 1px rgba(255,255,255,0.02);
   --shadow-glow: 0 0 0 1px rgba(139,108,246,0.4), 0 8px 32px -12px rgba(139,108,246,0.5);
@@ -86,9 +94,16 @@ html.light {
   --canvas-dots: rgb(203 208 216);
   --edge-default: rgb(148 156 170);
   --label-tracking: 0.06em;
+  --c-panel: 255 255 255;
+  --c-card: 255 255 255;
+  --c-card-border: 229 231 235;
+  --c-control: 255 255 255;
+  --c-canvas: 251 251 252;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-control: 0 1px 2px rgba(16, 24, 40, 0.05);
 
   /* Elevation instead of glow: tight, neutral, low-opacity. */
-  --shadow-panel: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-panel: 0 1px 2px rgba(16, 24, 40, 0.04), 0 2px 8px -2px rgba(16, 24, 40, 0.06);
   --shadow-glow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px -6px rgba(16, 24, 40, 0.14);
   --shadow-pop: 0 1px 2px rgba(16, 24, 40, 0.06), 0 6px 16px -4px rgba(16, 24, 40, 0.10);
   --shadow-node: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.06);
@@ -134,7 +149,32 @@ html.light {
     @apply bg-bg-1 border border-line rounded-xl;
   }
   .panel-soft {
-    @apply bg-bg-2 border border-line-soft rounded-lg;
+    @apply bg-card border border-card-border rounded-lg shadow-card;
+  }
+  /* Level 1: floating region on the app background. */
+  .surface {
+    @apply bg-panel border border-line/70 rounded-xl shadow-panel overflow-hidden;
+  }
+  /* Level 2: grouped content inside a surface. */
+  .card {
+    @apply bg-card border border-card-border rounded-lg shadow-card;
+  }
+  .field-label {
+    @apply block text-[11px] font-medium text-ink-3 leading-4;
+  }
+  /* Segmented control (tabs). */
+  .segmented {
+    @apply inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-bg-3 border border-line-soft;
+  }
+  .segmented-item {
+    @apply h-7 px-2.5 inline-flex items-center gap-1.5 rounded-md text-[12px] font-medium text-ink-2
+           hover:text-ink-0 transition-colors;
+  }
+  .segmented-item[data-active='true'] {
+    @apply bg-control text-ink-0 shadow-control;
+  }
+  .icon-btn {
+    @apply inline-flex items-center justify-center w-7 h-7 rounded-md text-ink-3 hover:text-ink-0 hover:bg-bg-3 transition-colors;
   }
   .chip {
     @apply inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-bg-3 border border-line-soft text-ink-1 text-xs;
@@ -153,7 +193,8 @@ html.light {
   }
   .btn {
     @apply inline-flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md
-           bg-bg-3 border border-line-soft text-ink-1 hover:bg-bg-4 hover:text-ink-0 transition-colors;
+           bg-control border border-line text-ink-1 shadow-control hover:bg-bg-3 hover:text-ink-0 transition-colors
+           disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .btn-primary {
     @apply text-white border-transparent
@@ -162,14 +203,14 @@ html.light {
            shadow-primary;
   }
   .btn-ghost {
-    @apply bg-transparent border-transparent hover:bg-bg-3 hover:text-ink-0;
+    @apply bg-transparent border-transparent shadow-none hover:bg-bg-3 hover:text-ink-0;
   }
   .input {
-    @apply w-full bg-bg-2 border border-line-soft rounded-md px-2.5 py-1.5 text-xs text-ink-0
+    @apply w-full bg-control border border-line rounded-md px-2.5 py-1.5 text-xs text-ink-0
            placeholder:text-ink-3 focus:outline-none focus:ring-1 focus:ring-accent-violet/50 focus:border-accent-violet/50;
   }
   .section-title {
-    @apply text-[11px] font-semibold tracking-label text-ink-2 uppercase;
+    @apply text-[13px] font-semibold text-ink-0;
   }
   .divider {
     @apply h-px bg-line;

@@ -127,7 +127,7 @@ try {
 
   await step('new project backs up the previous project', async () => {
     page.on('dialog', (d) => d.accept());
-    await page.getByRole('button', { name: 'New Project' }).click();
+    await page.getByRole('button', { name: 'New project' }).click();
     await page.getByText('Blank workspace').click();
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('asx.workspace.v2')).content.graph.services.length === 0, null, { timeout: 5000 });
     const bk = await doc('asx.workspace.v2.backup');

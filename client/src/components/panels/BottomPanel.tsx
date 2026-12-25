@@ -1,5 +1,4 @@
 import { useUIStore } from '@/store/uiStore';
-import clsx from 'clsx';
 import VersionHistoryView from './bottom/VersionHistoryView';
 import JsonStateView from './bottom/JsonStateView';
 import DiffViewerView from './bottom/DiffViewerView';
@@ -7,10 +6,10 @@ import EventLogView from './bottom/EventLogView';
 import { Minus, Plus } from 'lucide-react';
 
 const TABS = [
-  { value: 'history', label: 'Version History' },
-  { value: 'json', label: 'JSON State' },
-  { value: 'diff', label: 'Diff Viewer' },
-  { value: 'events', label: 'Event Log' },
+  { value: 'history', label: 'Versions' },
+  { value: 'json', label: 'JSON' },
+  { value: 'diff', label: 'Diff' },
+  { value: 'events', label: 'Activity' },
 ] as const;
 
 export default function BottomPanel() {
@@ -20,14 +19,17 @@ export default function BottomPanel() {
   const toggle = useUIStore((s) => s.toggleBottomPanel);
 
   return (
-    <div className="flex flex-col">
-      <div className="flex items-center px-3 border-t border-line bg-bg-1 h-9 shrink-0">
-        <div className="flex items-center gap-4">
+    <div className="flex flex-col shrink-0 surface">
+      <div className="flex items-center px-3 h-11 shrink-0">
+        <div className="segmented" role="tablist">
           {TABS.map((t) => {
             const active = tab === t.value && open;
             return (
               <button
                 key={t.value}
+                role="tab"
+                aria-selected={active}
+                data-active={active}
                 onClick={() => {
                   if (tab === t.value && open) {
                     toggle();
@@ -35,30 +37,20 @@ export default function BottomPanel() {
                     setTab(t.value);
                   }
                 }}
-                className={clsx(
-                  'relative h-9 text-[11px] font-semibold tracking-label uppercase transition-colors',
-                  active ? 'text-accent-violet' : 'text-ink-2 hover:text-ink-0',
-                )}
+                className="segmented-item"
               >
                 {t.label}
-                {active && (
-                  <span className="absolute left-0 right-0 -bottom-px h-[2px] bg-accent-violet" />
-                )}
               </button>
             );
           })}
         </div>
         <div className="flex-1" />
-        <button
-          onClick={toggle}
-          className="text-ink-2 hover:text-ink-0 inline-flex items-center justify-center w-7 h-7 rounded hover:bg-bg-3"
-          title={open ? 'Collapse' : 'Expand'}
-        >
+        <button onClick={toggle} className="icon-btn" title={open ? 'Collapse' : 'Expand'} aria-label={open ? 'Collapse panel' : 'Expand panel'}>
           {open ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
         </button>
       </div>
       {open && (
-        <div className="h-[260px] bg-bg-1 border-t border-line overflow-hidden">
+        <div className="h-[240px] border-t border-line/60 overflow-hidden">
           {tab === 'history' && <VersionHistoryView />}
           {tab === 'json' && <JsonStateView />}
           {tab === 'diff' && <DiffViewerView />}

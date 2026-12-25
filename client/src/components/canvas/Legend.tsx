@@ -11,7 +11,7 @@ const LEGEND_ITEMS: { label: string; tone: string }[] = [
 export default function Legend() {
   return (
     <div className="absolute right-4 top-4 z-10 panel-soft px-3 py-2 text-[11px] space-y-1.5 backdrop-blur bg-bg-1/85">
-      <div className="text-2xs uppercase tracking-wider text-ink-3 mb-1">Legend</div>
+      <div className="field-label mb-1">Legend</div>
       {LEGEND_ITEMS.map((it) => (
         <div key={it.label} className="flex items-center gap-2">
           <span

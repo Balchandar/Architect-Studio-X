@@ -6,13 +6,13 @@ export default function DataFlowView() {
   return (
     <div className="absolute inset-0 overflow-y-auto p-6">
       <div className="max-w-3xl mx-auto">
-        <div className="section-title mb-3">Data Flow</div>
+        <div className="section-title mb-3">Data flow</div>
         <div className="text-[12px] text-ink-2 mb-4 leading-relaxed">
           Derived from the architecture graph. Each row is a directional connection between two
           services with its semantic protocol and encryption metadata.
         </div>
         <div className="panel-soft">
-          <div className="grid grid-cols-[1fr_auto_1fr_120px_120px] gap-3 px-4 py-2 border-b border-line text-2xs uppercase tracking-wider text-ink-3">
+          <div className="grid grid-cols-[1fr_auto_1fr_120px_120px] gap-3 px-4 py-2 border-b border-line field-label">
             <div>Source</div>
             <div />
             <div>Target</div>

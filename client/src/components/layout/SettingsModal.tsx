@@ -83,7 +83,7 @@ export default function SettingsModal() {
     >
       <div className="w-full max-w-3xl bg-bg-1 border border-line rounded-xl shadow-2xl overflow-hidden flex max-h-[80vh] animate-[fadeIn_120ms_ease-out]">
         <nav className="w-44 shrink-0 border-r border-line bg-bg-2/50 py-3">
-          <div className="px-3 pb-2 text-2xs uppercase tracking-label text-ink-3 flex items-center gap-1.5">
+          <div className="px-3 pb-2 field-label flex items-center gap-1.5">
             <Settings className="w-3 h-3" /> Settings
           </div>
           <SidebarItem
@@ -292,7 +292,7 @@ function ThemeChoice({
       {icon}
       <span>{label}</span>
       {active && (
-        <span className="ml-auto text-2xs uppercase tracking-label text-accent-violet">
+        <span className="ml-auto text-[11px] font-medium text-accent-violet">
           Active
         </span>
       )}

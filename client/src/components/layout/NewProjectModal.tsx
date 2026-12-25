@@ -90,7 +90,7 @@ export default function NewProjectModal() {
             <FilePlus2 className="w-4 h-4 text-accent-violet" />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-[11px] uppercase tracking-label text-ink-3">
+            <div className="field-label">
               New project
             </div>
             <div className="text-[14px] font-semibold text-ink-0 mt-0.5">
@@ -135,7 +135,7 @@ export default function NewProjectModal() {
                 >
                   <div className="flex items-baseline justify-between">
                     <span className="text-[13px] font-medium text-ink-0">{t.name}</span>
-                    <span className="text-2xs uppercase tracking-label text-ink-3">
+                    <span className="field-label">
                       {t.domain}
                     </span>
                   </div>

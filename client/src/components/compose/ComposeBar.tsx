@@ -54,9 +54,9 @@ export default function ComposeBar() {
   };
 
   return (
-    <div className="shrink-0 border-t border-line bg-bg-1/80 backdrop-blur px-4 py-3">
+    <div className="shrink-0">
       <div className="max-w-3xl mx-auto">
-        <div className="flex items-end gap-2 panel-soft px-2 py-1.5 focus-within:border-accent-violet/40 transition-colors">
+        <div className="flex items-end gap-2 surface !overflow-visible px-2 py-1.5 focus-within:border-accent-violet/50 focus-within:ring-4 focus-within:ring-accent-violet/10 transition-[box-shadow,border-color]">
           {/* Model selector */}
           <div className="relative shrink-0 self-end">
             <button
@@ -68,7 +68,7 @@ export default function ComposeBar() {
               aria-expanded={pickerOpen}
               className={clsx(
                 'h-9 inline-flex items-center gap-1.5 pl-2.5 pr-2 text-[12px] rounded-md border transition-colors',
-                'bg-bg-2 border-line-soft text-ink-1 hover:text-ink-0 hover:border-line',
+                'bg-bg-3/70 border-transparent text-ink-1 hover:text-ink-0 hover:bg-bg-3',
                 'focus:outline-none focus:ring-1 focus:ring-accent-violet/40 focus:border-accent-violet/40',
                 'disabled:opacity-60 disabled:cursor-not-allowed',
               )}
@@ -89,9 +89,9 @@ export default function ComposeBar() {
                 />
                 <div
                   role="listbox"
-                  className="absolute left-0 bottom-full mb-1.5 z-40 w-72 rounded-md border border-line bg-bg-1 shadow-xl overflow-hidden"
+                  className="absolute left-0 bottom-full mb-2 z-40 w-72 rounded-lg border border-line bg-panel shadow-glow overflow-hidden"
                 >
-                  <div className="px-3 py-2 text-2xs uppercase tracking-label text-ink-3 border-b border-line">
+                  <div className="px-3 py-2 field-label border-b border-line">
                     AI model
                   </div>
                   <ul className="max-h-64 overflow-y-auto">

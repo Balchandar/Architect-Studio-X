@@ -69,13 +69,13 @@ function InsightCard({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center gap-2 px-3 py-2.5 text-left hover:bg-bg-3/40"
+        className="w-full flex items-center gap-2.5 px-3.5 py-3 text-left hover:bg-bg-3/40 transition-colors"
       >
         <Icon className={clsx('w-4 h-4', iconClassName)} />
-        <span className="text-[12.5px] font-semibold text-ink-0 flex-1">{title}</span>
+        <span className="text-[13px] font-semibold text-ink-0 flex-1">{title}</span>
         {rightSlot}
         {typeof count === 'number' && (
-          <span className="text-2xs px-1.5 py-0.5 rounded bg-bg-3 border border-line-soft text-ink-2">
+          <span className="text-[11px] font-medium min-w-[20px] text-center px-1.5 py-0.5 rounded-full bg-bg-3 text-ink-2">
             {count}
           </span>
         )}
@@ -85,7 +85,7 @@ function InsightCard({
           <ChevronRight className="w-3.5 h-3.5 text-ink-3" />
         )}
       </button>
-      {open && <div className="border-t border-line-soft px-3 py-2.5">{children}</div>}
+      {open && <div className="border-t border-line-soft px-3.5 py-3">{children}</div>}
     </div>
   );
 }
@@ -109,7 +109,7 @@ function SourceBadge({ source }: { source: Insight['source'] }) {
     <span
       title={title}
       className={clsx(
-        'shrink-0 text-[9px] font-medium uppercase tracking-[0.08em] px-1 py-px rounded border leading-none',
+        'shrink-0 text-[10px] font-medium px-1.5 py-0.5 rounded-full border leading-none',
         cls,
       )}
     >
@@ -146,7 +146,7 @@ function InsightLine({ insight, expanded }: { insight: Insight; expanded: boolea
           {insight.findingKind && insight.findingKind !== 'fact' && (
             <span
               title={KIND_HINT[insight.findingKind]}
-              className="text-[9.5px] uppercase tracking-wider px-1 rounded border border-line text-ink-3 shrink-0"
+              className="text-[10px] font-medium px-1.5 py-0.5 leading-none rounded-full border border-line text-ink-3 shrink-0 capitalize"
             >
               {insight.findingKind}
             </span>
@@ -267,7 +267,7 @@ function CostBlock({ cost }: { cost: InsightsBundle['cost'] }) {
   return (
     <>
       <div className="flex items-baseline justify-between mb-2">
-        <div className="text-2xs uppercase tracking-wider text-ink-3">Top contributors</div>
+        <div className="field-label">Top contributors</div>
         <div className="text-accent-green font-semibold tabular-nums text-[14px]">
           ${cost.monthlyTotal.toLocaleString()} / month
         </div>
@@ -359,7 +359,7 @@ function ADRSection({
 }) {
   return (
     <div>
-      <div className="text-2xs uppercase tracking-label text-ink-3 mb-1">{label}</div>
+      <div className="field-label mb-1">{label}</div>
       {body && (
         <div className="text-[12px] text-ink-1 whitespace-pre-line leading-snug">{body}</div>
       )}
@@ -397,10 +397,10 @@ export default function RightPanel() {
 
   return (
     <div className="h-full flex flex-col">
-      <div className="px-3 py-3 flex items-center justify-between border-b border-line/70">
+      <div className="px-3 pt-3 pb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <button
-            className="text-ink-3 hover:text-ink-0 inline-flex items-center justify-center w-6 h-6 rounded hover:bg-bg-3/40 transition-colors"
+            className="icon-btn"
             title="Collapse right panel"
             aria-label="Collapse right panel"
             onClick={toggleRightPanel}
@@ -410,16 +410,16 @@ export default function RightPanel() {
           <Sparkles className="w-4 h-4 text-accent-violet" />
           <span className="section-title">
             {selectedNodeId
-              ? 'Inspector & Insights'
+              ? 'Inspector & insights'
               : selectedConnectionId
-                ? 'Edge & Insights'
-                : 'Architecture Insights'}
+                ? 'Connection & insights'
+                : 'Insights'}
           </span>
         </div>
         <Info className="w-3.5 h-3.5 text-ink-3" />
       </div>
 
-      <div className="flex-1 overflow-y-auto pt-3 pb-3">
+      <div className="flex-1 overflow-y-auto pt-1 pb-3">
         {selectedNodeId && <NodeInspector />}
         {!selectedNodeId && selectedConnectionId && <EdgeInspector />}
 
@@ -435,7 +435,7 @@ export default function RightPanel() {
             </div>
             <button className="btn btn-primary mt-3 !py-1.5" onClick={recompute}>
               <CheckCircle2 className="w-3.5 h-3.5" />
-              Validate Architecture
+              Validate architecture
             </button>
           </div>
         )}
@@ -444,7 +444,7 @@ export default function RightPanel() {
             been run yet — they're produced by approved plans too. */}
         {adrDrafts.length > 0 && (
           <InsightCard
-            title="ADR Drafts"
+            title="ADR drafts"
             icon={FileCheck}
             iconClassName="text-accent-violet"
             count={adrDrafts.length}
@@ -468,7 +468,7 @@ export default function RightPanel() {
             </InsightCard>
 
             <InsightCard
-              title="Security Risks"
+              title="Security risks"
               icon={ShieldAlert}
               iconClassName="text-accent-red"
               rightSlot={<CountBadge severity="critical" count={securityCounts.critical} />}
@@ -485,7 +485,7 @@ export default function RightPanel() {
             </InsightCard>
 
             <InsightCard
-              title="Reliability Concerns"
+              title="Reliability concerns"
               icon={AlertTriangle}
               iconClassName="text-accent-yellow"
               rightSlot={<CountBadge severity="warning" count={reliabilityCounts.warning} />}
@@ -499,7 +499,7 @@ export default function RightPanel() {
             </InsightCard>
 
             <InsightCard
-              title="Cost Estimate"
+              title="Cost estimate"
               icon={DollarSign}
               iconClassName="text-accent-green"
               rightSlot={
@@ -512,7 +512,7 @@ export default function RightPanel() {
             </InsightCard>
 
             <InsightCard
-              title="Architectural Suggestions"
+              title="Suggestions"
               icon={Lightbulb}
               iconClassName="text-accent-blue"
               count={bundle.suggestions.length}
@@ -525,7 +525,7 @@ export default function RightPanel() {
             </InsightCard>
 
             <InsightCard
-              title="Validation Results"
+              title="Validation results"
               icon={CircleAlert}
               iconClassName="text-accent-green"
               rightSlot={<Info className="w-3.5 h-3.5 text-ink-3" />}
