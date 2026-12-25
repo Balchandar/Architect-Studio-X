@@ -6,15 +6,20 @@ export type Theme = 'dark' | 'light';
 
 const THEME_STORAGE_KEY = 'asx.theme';
 
+// Light is the default; an explicit user choice (either theme) is persisted
+// and always wins. index.html ships with class="light" so the first paint
+// matches the default without an inline script (blocked by the SPA CSP).
+export const DEFAULT_THEME: Theme = 'light';
+
 function readPersistedTheme(): Theme {
-  if (typeof window === 'undefined') return 'dark';
+  if (typeof window === 'undefined') return DEFAULT_THEME;
   try {
     const t = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (t === 'light' || t === 'dark') return t;
   } catch {
     // ignore
   }
-  return 'dark';
+  return DEFAULT_THEME;
 }
 
 interface UIState {

@@ -115,7 +115,7 @@ export default function SettingsModal() {
             {section === 'preferences' && (
               <Field
                 label="Appearance"
-                hint="Light theme is a community preview — some accent colors are tuned for dark mode."
+                hint="Light is the default. Your choice is saved in this browser."
               >
                 <div className="grid grid-cols-2 gap-2 max-w-md">
                   <ThemeChoice icon={<Moon className="w-4 h-4" />} label="Dark" value="dark" current={theme} onSelect={setTheme} />

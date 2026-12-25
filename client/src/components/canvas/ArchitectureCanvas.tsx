@@ -46,6 +46,7 @@ function structuralKey(graph: ArchitectureGraph): string {
 }
 
 function CanvasInner() {
+  const theme = useUIStore((s) => s.theme);
   const graph = useGraphStore((s) => s.graph);
   const highlightedNodeIds = useGraphStore((s) => s.highlightedNodeIds);
   const selectedNodeId = useGraphStore((s) => s.selectedNodeId);
@@ -169,7 +170,7 @@ function CanvasInner() {
         <Controls position="bottom-right" showInteractive={false} />
         <MiniMap
           position="bottom-right"
-          maskColor="rgba(10, 11, 16, 0.7)"
+          maskColor={theme === 'light' ? 'rgba(226, 229, 238, 0.65)' : 'rgba(10, 11, 16, 0.7)'}
           nodeColor={(n) => {
             const data = n.data as any;
             if (data?.service) {

@@ -129,7 +129,7 @@ the audit log.
 | Audit      | Append-only, hash-chained audit events for plans, approvals, imports, restores          |
 | History    | 50-deep undo / redo (positional drags excluded)                                         |
 | Templates  | Five starters: Healthcare, Commerce, IDP, Fintech, AI Inference                         |
-| Theme      | Dark default + light preview, persisted per browser                                     |
+| Theme      | Light default + dark, choice persisted per browser                                      |
 | Trust      | `Rule` and `AI` badges on every finding; AI never mutates the graph directly            |
 
 ---
@@ -362,7 +362,6 @@ An honest read of what isn't there yet. The full list is in
 - The audit log is tamper-*evident* within the chain, not tamper-proof.
   `.asx` checksums detect corruption but are not signatures.
 - The cost estimate is indicative, not pricing-aware.
-- Light theme is a preview.
 
 ---
 
