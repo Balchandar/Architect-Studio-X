@@ -7,7 +7,9 @@ const intent = { businessGoal: '', constraints: [], compliance: [], preferredSta
 const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
 const proposal = { summary: 'Add cache', mutations: [{ action: 'add_service', payload: { service: { id: 'cache', name: 'Cache', type: 'cache' } } }] };
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 /** Stubs fetch with the server proxy's response shapes; records request bodies. */
 function stubServer(replies: Response[]) {
