@@ -208,7 +208,7 @@ export default function LeftPanel() {
         >
           <div className="space-y-2">
             <div>
-              <div className="text-2xs uppercase tracking-[0.14em] text-ink-3 mb-1">Users</div>
+              <div className="text-2xs uppercase tracking-label text-ink-3 mb-1">Users</div>
               <AutocompleteInput
                 value={intent.scaleUsers}
                 onChange={(v) => intent.setField('scaleUsers', v)}
@@ -218,7 +218,7 @@ export default function LeftPanel() {
               />
             </div>
             <div>
-              <div className="text-2xs uppercase tracking-[0.14em] text-ink-3 mb-1">
+              <div className="text-2xs uppercase tracking-label text-ink-3 mb-1">
                 Throughput
               </div>
               <AutocompleteInput
@@ -251,7 +251,7 @@ export default function LeftPanel() {
           disabled={blank}
           title={blank ? 'Add at least one service to validate' : 'Run deterministic validation'}
         >
-          <CheckCircle2 className="w-4 h-4 text-accent-green" />
+          <CheckCircle2 className="w-4 h-4" />
           Validate Architecture
         </button>
         <button

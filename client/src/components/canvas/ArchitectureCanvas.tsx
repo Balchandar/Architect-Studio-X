@@ -46,7 +46,6 @@ function structuralKey(graph: ArchitectureGraph): string {
 }
 
 function CanvasInner() {
-  const theme = useUIStore((s) => s.theme);
   const graph = useGraphStore((s) => s.graph);
   const highlightedNodeIds = useGraphStore((s) => s.highlightedNodeIds);
   const selectedNodeId = useGraphStore((s) => s.selectedNodeId);
@@ -165,34 +164,34 @@ function CanvasInner() {
           variant={BackgroundVariant.Dots}
           gap={22}
           size={1}
-          color="#262a3d"
+          color="var(--canvas-dots)"
         />
         <Controls position="bottom-right" showInteractive={false} />
         <MiniMap
           position="bottom-right"
-          maskColor={theme === 'light' ? 'rgba(226, 229, 238, 0.65)' : 'rgba(10, 11, 16, 0.7)'}
+          maskColor="var(--minimap-mask)"
           nodeColor={(n) => {
             const data = n.data as any;
             if (data?.service) {
               const service = data.service;
               const colorMap: Record<string, string> = {
-                client: '#5e6378',
-                cdn: '#8b6cf6',
-                security: '#f87171',
-                gateway: '#f472b6',
-                compute: '#56a8ff',
-                data: '#4ade80',
-                cache: '#f87171',
-                queue: '#fb923c',
-                observability: '#4cc9f0',
-                storage: '#fbbf24',
-                external: '#5e6378',
+                client: 'rgb(var(--c-ink-3))',
+                cdn: 'rgb(var(--c-violet))',
+                security: 'rgb(var(--c-red))',
+                gateway: 'rgb(var(--c-pink))',
+                compute: 'rgb(var(--c-blue))',
+                data: 'rgb(var(--c-green))',
+                cache: 'rgb(var(--c-red))',
+                queue: 'rgb(var(--c-orange))',
+                observability: 'rgb(var(--c-cyan))',
+                storage: 'rgb(var(--c-yellow))',
+                external: 'rgb(var(--c-ink-3))',
               };
-              return colorMap[service.type] ?? '#5e6378';
+              return colorMap[service.type] ?? 'rgb(var(--c-ink-3))';
             }
             return 'transparent';
           }}
-          nodeStrokeColor="#262a3d"
+          nodeStrokeColor="rgb(var(--c-line))"
           nodeBorderRadius={3}
           pannable
           zoomable

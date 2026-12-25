@@ -2,6 +2,101 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ================================================================= */
+/* Design tokens. Values are RGB channels so Tailwind can apply alpha */
+/* (see tailwind.config.js). Dark is :root; light is a separately    */
+/* designed palette, not an inversion: text and accents meet WCAG AA */
+/* (>= 4.5:1) on every light surface; ink-4 is decorative/disabled.  */
+/* ================================================================= */
+:root {
+  color-scheme: dark;
+  --c-bg-0: 10 11 16;
+  --c-bg-1: 15 17 23;
+  --c-bg-2: 20 22 33;
+  --c-bg-3: 26 29 43;
+  --c-bg-4: 34 38 55;
+  --c-line: 38 42 61;
+  --c-line-soft: 29 32 48;
+  --c-line-strong: 54 59 84;
+  --c-ink-0: 245 246 250;
+  --c-ink-1: 200 204 219;
+  --c-ink-2: 138 144 168;
+  --c-ink-3: 94 99 120;
+  --c-ink-4: 61 65 86;
+  --c-violet: 139 108 246;
+  --c-violet-soft: 111 84 224;
+  --c-blue: 86 168 255;
+  --c-cyan: 76 201 240;
+  --c-green: 74 222 128;
+  --c-yellow: 251 191 36;
+  --c-orange: 251 146 60;
+  --c-red: 248 113 113;
+  --c-pink: 244 114 182;
+
+  --overlay: rgba(0, 0, 0, 0.6);
+  --selection: rgba(139, 108, 246, 0.35);
+  --scrollbar: rgba(255, 255, 255, 0.06);
+  --scrollbar-hover: rgba(255, 255, 255, 0.12);
+  --minimap-mask: rgba(10, 11, 16, 0.7);
+  --canvas-dots: rgb(38 42 61);
+  --edge-default: rgb(58 63 92);
+  --label-tracking: 0.14em;
+
+  --shadow-panel: 0 1px 0 rgba(255,255,255,0.02) inset, 0 0 0 1px rgba(255,255,255,0.02);
+  --shadow-glow: 0 0 0 1px rgba(139,108,246,0.4), 0 8px 32px -12px rgba(139,108,246,0.5);
+  --shadow-pop: 0 4px 24px -8px rgba(0,0,0,0.6);
+  --shadow-node: 0 2px 18px -12px rgba(0,0,0,0.8);
+  --shadow-node-hover: 0 6px 24px -12px rgba(0,0,0,0.9);
+  --shadow-node-selected: 0 0 0 3px rgba(139,108,246,0.18);
+  --shadow-primary: 0 4px 18px -6px rgba(139,108,246,0.7);
+}
+
+html.light {
+  color-scheme: light;
+  /* Neutral, slightly cool greys; white working surfaces. */
+  --c-bg-0: 245 246 248;   /* app background   #f5f6f8 */
+  --c-bg-1: 255 255 255;   /* panels, cards    #ffffff */
+  --c-bg-2: 249 250 251;   /* inset, inputs    #f9fafb */
+  --c-bg-3: 240 242 245;   /* chips, hover     #f0f2f5 */
+  --c-bg-4: 229 232 237;   /* pressed          #e5e8ed */
+  --c-line: 226 229 234;   /*                  #e2e5ea */
+  --c-line-soft: 236 238 242;
+  --c-line-strong: 205 210 218;
+  --c-ink-0: 13 17 23;     /* 18.9:1 on white */
+  --c-ink-1: 42 49 60;     /* 13.1:1 */
+  --c-ink-2: 75 85 99;     /*  7.6:1 */
+  --c-ink-3: 107 114 128;  /*  4.8:1 */
+  --c-ink-4: 156 163 175;  /* decorative only */
+  /* Accents at 600–700 weight so text and icons read on white. */
+  --c-violet: 81 70 216;      /* #5146d8 6.5:1 */
+  --c-violet-soft: 67 56 202; /* #4338ca */
+  --c-blue: 29 100 216;       /* #1d64d8 5.4:1 */
+  --c-cyan: 14 116 144;       /* #0e7490 5.4:1 */
+  --c-green: 21 128 61;       /* #15803d 5.0:1 */
+  --c-yellow: 163 92 0;       /* #a35c00 5.1:1 */
+  --c-orange: 194 65 12;      /* #c2410c 5.2:1 */
+  --c-red: 200 49 43;         /* #c8312b 5.3:1 */
+  --c-pink: 190 24 93;        /* #be185d 6.0:1 */
+
+  --overlay: rgba(15, 23, 42, 0.28);
+  --selection: rgba(81, 70, 216, 0.18);
+  --scrollbar: rgba(15, 23, 42, 0.14);
+  --scrollbar-hover: rgba(15, 23, 42, 0.26);
+  --minimap-mask: rgba(240, 242, 245, 0.72);
+  --canvas-dots: rgb(203 208 216);
+  --edge-default: rgb(148 156 170);
+  --label-tracking: 0.06em;
+
+  /* Elevation instead of glow: tight, neutral, low-opacity. */
+  --shadow-panel: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-glow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px -6px rgba(16, 24, 40, 0.14);
+  --shadow-pop: 0 1px 2px rgba(16, 24, 40, 0.06), 0 6px 16px -4px rgba(16, 24, 40, 0.10);
+  --shadow-node: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-node-hover: 0 2px 4px rgba(16, 24, 40, 0.06), 0 6px 14px -4px rgba(16, 24, 40, 0.12);
+  --shadow-node-selected: 0 0 0 3px rgba(81, 70, 216, 0.16);
+  --shadow-primary: 0 1px 2px rgba(16, 24, 40, 0.10);
+}
+
 @layer base {
   html, body, #root {
     @apply h-full;
@@ -13,7 +108,7 @@
     -moz-osx-font-smoothing: grayscale;
   }
   ::selection {
-    background: rgba(139, 108, 246, 0.35);
+    background: var(--selection);
   }
   *::-webkit-scrollbar {
     width: 10px;
@@ -23,13 +118,13 @@
     background: transparent;
   }
   *::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--scrollbar);
     border-radius: 8px;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
   *::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--scrollbar-hover);
     background-clip: padding-box;
   }
 }
@@ -64,7 +159,7 @@
     @apply text-white border-transparent
            bg-gradient-to-b from-accent-violet to-accent-violetSoft
            hover:from-accent-violet hover:to-accent-violet
-           shadow-[0_4px_18px_-6px_rgba(139,108,246,0.7)];
+           shadow-primary;
   }
   .btn-ghost {
     @apply bg-transparent border-transparent hover:bg-bg-3 hover:text-ink-0;
@@ -74,7 +169,7 @@
            placeholder:text-ink-3 focus:outline-none focus:ring-1 focus:ring-accent-violet/50 focus:border-accent-violet/50;
   }
   .section-title {
-    @apply text-[11px] font-semibold tracking-[0.14em] text-ink-2 uppercase;
+    @apply text-[11px] font-semibold tracking-label text-ink-2 uppercase;
   }
   .divider {
     @apply h-px bg-line;
@@ -83,7 +178,7 @@
     @apply inline-block w-1.5 h-1.5 rounded-full;
   }
   .glass {
-    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0));
+    background: linear-gradient(180deg, rgb(var(--c-ink-0) / 0.02), rgb(var(--c-ink-0) / 0));
   }
 }
 
@@ -103,48 +198,48 @@
 .react-flow__renderer { background: transparent; }
 .react-flow__background { opacity: 0.5; }
 .react-flow__edge-path {
-  stroke: #3a3f5c;
+  stroke: var(--edge-default);
   stroke-width: 1.4;
 }
 .react-flow__edge.selected .react-flow__edge-path,
 .react-flow__edge:hover .react-flow__edge-path {
-  stroke: #8b6cf6;
+  stroke: rgb(var(--c-violet));
 }
 .react-flow__edge-text {
-  fill: #c8ccdb !important;
+  fill: rgb(var(--c-ink-1)) !important;
   font-size: 10px !important;
 }
 .react-flow__edge-textbg {
-  fill: #141621 !important;
+  fill: rgb(var(--c-bg-2)) !important;
 }
 .react-flow__handle {
-  background: #5e6378;
-  border: 2px solid #0f1117;
+  background: rgb(var(--c-ink-3));
+  border: 2px solid rgb(var(--c-bg-1));
   width: 9px;
   height: 9px;
 }
 .react-flow__handle:hover {
-  background: #8b6cf6;
+  background: rgb(var(--c-violet));
 }
 .react-flow__controls,
 .react-flow__minimap {
-  background: rgba(15, 17, 23, 0.85) !important;
-  border: 1px solid #262a3d !important;
+  background: rgb(var(--c-bg-1) / 0.92) !important;
+  border: 1px solid rgb(var(--c-line)) !important;
   border-radius: 8px !important;
   overflow: hidden;
-  box-shadow: 0 4px 24px -8px rgba(0,0,0,0.6);
+  box-shadow: var(--shadow-pop);
 }
 .react-flow__controls-button {
   background: transparent !important;
   border: none !important;
-  border-bottom: 1px solid #262a3d !important;
-  color: #c8ccdb !important;
+  border-bottom: 1px solid rgb(var(--c-line-soft)) !important;
+  color: rgb(var(--c-ink-1)) !important;
   width: 28px !important;
   height: 28px !important;
 }
 .react-flow__controls-button:hover {
-  background: #1a1d2b !important;
-  color: #f5f6fa !important;
+  background: rgb(var(--c-bg-3)) !important;
+  color: rgb(var(--c-ink-0)) !important;
 }
 .react-flow__controls-button svg {
   fill: currentColor;
@@ -154,66 +249,20 @@
   height: 110px !important;
 }
 .react-flow__attribution { display: none; }
-.react-flow__panel { color: #8a90a8; }
+.react-flow__panel { color: rgb(var(--c-ink-2)); }
 
-/* =============================================================== */
-/* Light theme overrides — applied when html.light is set on root.  */
-/* The dark theme is the default; light is an explicit re-skin via */
-/* class-targeted overrides so we don't have to change every       */
-/* component class.                                                 */
-/* =============================================================== */
-html.light {
-  color-scheme: light;
+/* Light theme: node cards use a neutral frame; category colour lives in
+   the icon tile only. Selection/highlight rings still apply. */
+html.light .asx-node:not(.asx-node--active) {
+  border-color: rgb(var(--c-line-strong));
 }
-html.light body {
-  background: #f4f5f9;
-  color: #2a2e3d;
-}
-html.light .bg-bg-0 { background-color: #f4f5f9 !important; }
-html.light .bg-bg-1\/90,
-html.light .bg-bg-1\/85,
-html.light .bg-bg-1\/80,
-html.light .bg-bg-1\/60,
-html.light .bg-bg-1 { background-color: #ffffff !important; }
-html.light .bg-bg-1\/95 { background-color: rgba(255,255,255,0.95) !important; }
-html.light .bg-bg-2 { background-color: #f1f3f9 !important; }
-html.light .bg-bg-3 { background-color: #e6e9f1 !important; }
-html.light .bg-bg-3\/30 { background-color: rgba(230,233,241,0.45) !important; }
-html.light .bg-bg-3\/40 { background-color: rgba(230,233,241,0.6) !important; }
-html.light .bg-bg-3\/50 { background-color: rgba(230,233,241,0.7) !important; }
-html.light .bg-bg-4 { background-color: #d9dde8 !important; }
-
-html.light .text-ink-0 { color: #1a1d2b !important; }
-html.light .text-ink-1 { color: #353a4b !important; }
-html.light .text-ink-2 { color: #5e6378 !important; }
-html.light .text-ink-3 { color: #8a90a8 !important; }
-
-html.light .border-line { border-color: #d6dae5 !important; }
-html.light .border-line-soft { border-color: #e3e6ee !important; }
-
-html.light *::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.12);
-}
-html.light *::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.22);
+html.light .asx-node:not(.asx-node--active):hover {
+  border-color: rgb(var(--c-ink-4));
 }
 
-/* React Flow light overrides */
-html.light .react-flow__edge-path { stroke: #c1c5d2; }
-html.light .react-flow__edge-text { fill: #2a2e3d !important; }
-html.light .react-flow__edge-textbg { fill: #f1f3f9 !important; }
-html.light .react-flow__handle { border-color: #ffffff; background: #8a90a8; }
-html.light .react-flow__controls,
-html.light .react-flow__minimap {
-  background: rgba(255,255,255,0.92) !important;
-  border-color: #d6dae5 !important;
-  box-shadow: 0 4px 24px -8px rgba(0,0,0,0.18) !important;
-}
-html.light .react-flow__controls-button {
-  border-bottom-color: #e3e6ee !important;
-  color: #353a4b !important;
-}
-html.light .react-flow__controls-button:hover {
-  background: #f1f3f9 !important;
-  color: #1a1d2b !important;
+/* Light theme: insight titles stay neutral; severity is carried by the
+   dot and badges (coloured titles read as links on white). */
+html.light .asx-insight-title {
+  color: rgb(var(--c-ink-0));
+  font-weight: 500;
 }

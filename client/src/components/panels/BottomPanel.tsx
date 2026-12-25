@@ -36,7 +36,7 @@ export default function BottomPanel() {
                   }
                 }}
                 className={clsx(
-                  'relative h-9 text-[11px] font-semibold tracking-[0.14em] uppercase transition-colors',
+                  'relative h-9 text-[11px] font-semibold tracking-label uppercase transition-colors',
                   active ? 'text-accent-violet' : 'text-ink-2 hover:text-ink-0',
                 )}
               >

@@ -5,17 +5,17 @@ import type { ServiceNodeData } from './ServiceNodeView';
 import type { GroupNodeData } from './GroupNodeView';
 
 const PROTOCOL_COLORS: Record<string, string> = {
-  https: '#56a8ff',
-  http: '#56a8ff',
-  grpc: '#8b6cf6',
-  tcp: '#4ade80',
-  udp: '#4ade80',
-  amqp: '#fb923c',
-  kafka: '#fb923c',
-  sql: '#4ade80',
-  mqtt: '#4cc9f0',
-  graphql: '#f472b6',
-  mtls: '#f472b6',
+  https: 'rgb(var(--c-blue))',
+  http: 'rgb(var(--c-blue))',
+  grpc: 'rgb(var(--c-violet))',
+  tcp: 'rgb(var(--c-green))',
+  udp: 'rgb(var(--c-green))',
+  amqp: 'rgb(var(--c-orange))',
+  kafka: 'rgb(var(--c-orange))',
+  sql: 'rgb(var(--c-green))',
+  mqtt: 'rgb(var(--c-cyan))',
+  graphql: 'rgb(var(--c-pink))',
+  mtls: 'rgb(var(--c-pink))',
 };
 
 export interface BuildFlowOpts {
@@ -61,10 +61,10 @@ export function buildNodes(graph: ArchitectureGraph, opts: BuildFlowOpts = {}): 
 
 export function buildEdges(graph: ArchitectureGraph, opts: BuildFlowOpts = {}): Edge[] {
   return graph.connections.map<Edge>((c: Connection) => {
-    const colorBase = PROTOCOL_COLORS[c.protocol] ?? '#5e6378';
+    const colorBase = PROTOCOL_COLORS[c.protocol] ?? 'rgb(var(--c-ink-3))';
     const isHighlighted =
       opts.highlightedNodeIds?.includes(c.source) || opts.highlightedNodeIds?.includes(c.target);
-    const stroke = isHighlighted ? '#fbbf24' : colorBase;
+    const stroke = isHighlighted ? 'rgb(var(--c-yellow))' : colorBase;
     return {
       id: c.id,
       source: c.source,
@@ -84,8 +84,8 @@ export function buildEdges(graph: ArchitectureGraph, opts: BuildFlowOpts = {}): 
         width: 14,
         height: 14,
       },
-      labelStyle: { fill: '#c8ccdb', fontSize: 10, fontFamily: 'JetBrains Mono, monospace' },
-      labelBgStyle: { fill: '#141621' },
+      labelStyle: { fill: 'rgb(var(--c-ink-2))', fontSize: 10, fontFamily: 'JetBrains Mono, monospace' },
+      labelBgStyle: { fill: 'rgb(var(--c-bg-1))' },
       labelBgPadding: [4, 2],
       labelBgBorderRadius: 3,
     };

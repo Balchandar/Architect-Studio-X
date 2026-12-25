@@ -1,51 +1,46 @@
 /** @type {import('tailwindcss').Config} */
+// Colours are design tokens defined as RGB channels in src/styles/index.css
+// (:root = dark, html.light = light). Using rgb(var(--x) / <alpha-value>)
+// means every utility — opacity variants, hover/focus states, rings — follows
+// the active theme without per-class overrides.
+const token = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
+
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        bg: {
-          0: '#0a0b10',
-          1: '#0f1117',
-          2: '#141621',
-          3: '#1a1d2b',
-          4: '#222637',
-        },
-        line: {
-          DEFAULT: '#262a3d',
-          soft: '#1d2030',
-          strong: '#363b54',
-        },
-        ink: {
-          0: '#f5f6fa',
-          1: '#c8ccdb',
-          2: '#8a90a8',
-          3: '#5e6378',
-          4: '#3d4156',
-        },
+        bg: { 0: token('bg-0'), 1: token('bg-1'), 2: token('bg-2'), 3: token('bg-3'), 4: token('bg-4') },
+        line: { DEFAULT: token('line'), soft: token('line-soft'), strong: token('line-strong') },
+        ink: { 0: token('ink-0'), 1: token('ink-1'), 2: token('ink-2'), 3: token('ink-3'), 4: token('ink-4') },
         accent: {
-          violet: '#8b6cf6',
-          violetSoft: '#6f54e0',
-          blue: '#56a8ff',
-          cyan: '#4cc9f0',
-          green: '#4ade80',
-          yellow: '#fbbf24',
-          orange: '#fb923c',
-          red: '#f87171',
-          pink: '#f472b6',
+          violet: token('violet'),
+          violetSoft: token('violet-soft'),
+          blue: token('blue'),
+          cyan: token('cyan'),
+          green: token('green'),
+          yellow: token('yellow'),
+          orange: token('orange'),
+          red: token('red'),
+          pink: token('pink'),
         },
+        overlay: 'var(--overlay)',
       },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       boxShadow: {
-        panel: '0 1px 0 rgba(255,255,255,0.02) inset, 0 0 0 1px rgba(255,255,255,0.02)',
-        glow: '0 0 0 1px rgba(139,108,246,0.4), 0 8px 32px -12px rgba(139,108,246,0.5)',
+        panel: 'var(--shadow-panel)',
+        glow: 'var(--shadow-glow)',
+        pop: 'var(--shadow-pop)',
+        node: 'var(--shadow-node)',
+        'node-hover': 'var(--shadow-node-hover)',
+        'node-selected': 'var(--shadow-node-selected)',
+        primary: 'var(--shadow-primary)',
       },
-      backgroundImage: {
-        'grid-faint':
-          'linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px)',
+      letterSpacing: {
+        label: 'var(--label-tracking)',
       },
       fontSize: {
         '2xs': ['10px', '14px'],

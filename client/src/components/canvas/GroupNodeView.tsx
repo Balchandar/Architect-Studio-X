@@ -20,7 +20,7 @@ export default function GroupNodeView(props: NodeProps) {
   const { label, width, height, tone = 'neutral' } = (props.data as unknown) as GroupNodeData;
   return (
     <div
-      className={`relative rounded-xl border-2 border-dashed ${toneMap[tone]} bg-white/[0.012]`}
+      className={`relative rounded-xl border-2 border-dashed ${toneMap[tone]} bg-bg-1/40`}
       style={{ width, height }}
     >
       <div className="absolute -top-2.5 left-3 px-2 py-0.5 rounded-md bg-bg-1 border border-line text-[10px] tracking-wider uppercase text-ink-2">

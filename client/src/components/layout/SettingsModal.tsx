@@ -76,14 +76,14 @@ export default function SettingsModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-sm p-6"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close();
       }}
     >
       <div className="w-full max-w-3xl bg-bg-1 border border-line rounded-xl shadow-2xl overflow-hidden flex max-h-[80vh] animate-[fadeIn_120ms_ease-out]">
         <nav className="w-44 shrink-0 border-r border-line bg-bg-2/50 py-3">
-          <div className="px-3 pb-2 text-2xs uppercase tracking-[0.14em] text-ink-3 flex items-center gap-1.5">
+          <div className="px-3 pb-2 text-2xs uppercase tracking-label text-ink-3 flex items-center gap-1.5">
             <Settings className="w-3 h-3" /> Settings
           </div>
           <SidebarItem
@@ -292,7 +292,7 @@ function ThemeChoice({
       {icon}
       <span>{label}</span>
       {active && (
-        <span className="ml-auto text-2xs uppercase tracking-[0.14em] text-accent-violet">
+        <span className="ml-auto text-2xs uppercase tracking-label text-accent-violet">
           Active
         </span>
       )}

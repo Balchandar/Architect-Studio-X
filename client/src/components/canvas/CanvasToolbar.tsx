@@ -87,7 +87,7 @@ export default function CanvasToolbar() {
           <>
             <div className="fixed inset-0 z-20" onClick={() => setAddOpen(false)} />
             <div className="absolute left-0 top-9 w-56 panel rounded-md shadow-xl z-30 overflow-hidden">
-              <div className="px-3 py-1.5 text-2xs uppercase tracking-[0.14em] text-ink-3 border-b border-line-soft">
+              <div className="px-3 py-1.5 text-2xs uppercase tracking-label text-ink-3 border-b border-line-soft">
                 Add service
               </div>
               <ul className="py-1">

@@ -67,14 +67,14 @@ export default function MutationApprovalModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-sm p-6">
       <div className="w-full max-w-xl bg-bg-1 border border-line rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh] animate-[fadeIn_120ms_ease-out]">
         <header className="flex items-start gap-3 px-5 py-4 border-b border-line">
           <div className="w-9 h-9 rounded-lg bg-accent-violet/15 border border-accent-violet/30 flex items-center justify-center shrink-0">
             <ShieldAlert className="w-4 h-4 text-accent-violet" />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-[11px] uppercase tracking-[0.14em] text-ink-3 flex items-center gap-2">
+            <div className="text-[11px] uppercase tracking-label text-ink-3 flex items-center gap-2">
               <span>{pending.source === 'ai' ? 'AI proposal · review required' : 'Pending plan'}</span>
               {pending.warnings && pending.warnings.length > 0 && (
                 <span className="text-2xs px-1.5 py-0 rounded bg-accent-yellow/10 border border-accent-yellow/30 text-accent-yellow normal-case tracking-normal">
@@ -102,7 +102,7 @@ export default function MutationApprovalModal() {
             preview.impact.cons.length > 0 ||
             preview.resolvedFindings.length > 0) && (
             <section className="panel-soft px-3 py-2.5 space-y-1.5">
-              <div className="text-2xs uppercase tracking-[0.14em] text-ink-3">
+              <div className="text-2xs uppercase tracking-label text-ink-3">
                 Architecture impact
               </div>
               <ul className="space-y-1">
@@ -136,7 +136,7 @@ export default function MutationApprovalModal() {
           )}
 
           <section>
-            <div className="text-2xs uppercase tracking-[0.14em] text-ink-3 mb-2">
+            <div className="text-2xs uppercase tracking-label text-ink-3 mb-2">
               Changes ({pending.mutations.length})
             </div>
             {empty ? (
@@ -183,7 +183,7 @@ export default function MutationApprovalModal() {
 
           {pending.warnings && pending.warnings.length > 0 && (
             <section>
-              <div className="text-2xs uppercase tracking-[0.14em] text-ink-3 mb-2">
+              <div className="text-2xs uppercase tracking-label text-ink-3 mb-2">
                 Planner warnings
               </div>
               <ul className="space-y-1">
@@ -205,7 +205,7 @@ export default function MutationApprovalModal() {
 
           {preview.newWarnings.length > 0 && (
             <section>
-              <div className="text-2xs uppercase tracking-[0.14em] text-ink-3 mb-2">
+              <div className="text-2xs uppercase tracking-label text-ink-3 mb-2">
                 New validation findings after apply
               </div>
               <ul className="space-y-1">

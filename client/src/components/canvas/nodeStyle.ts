@@ -16,7 +16,7 @@ export const palette: Record<ServiceCategory, NodePalette> = {
     badge: 'text-ink-2',
     label: 'Client',
     icon: 'text-ink-2',
-    legend: '#8a90a8',
+    legend: 'rgb(var(--c-ink-2))',
   },
   cdn: {
     ring: 'border-accent-violet/40',
@@ -24,7 +24,7 @@ export const palette: Record<ServiceCategory, NodePalette> = {
     badge: 'text-accent-violet',
     label: 'Edge / CDN',
     icon: 'text-accent-violet',
-    legend: '#8b6cf6',
+    legend: 'rgb(var(--c-violet))',
   },
   security: {
     ring: 'border-accent-red/40',
@@ -32,7 +32,7 @@ export const palette: Record<ServiceCategory, NodePalette> = {
     badge: 'text-accent-red',
     label: 'Security',
     icon: 'text-accent-red',
-    legend: '#f87171',
+    legend: 'rgb(var(--c-red))',
   },
   gateway: {
     ring: 'border-accent-pink/40',
@@ -40,7 +40,7 @@ export const palette: Record<ServiceCategory, NodePalette> = {
     badge: 'text-accent-pink',
     label: 'Gateway',
     icon: 'text-accent-pink',
-    legend: '#f472b6',
+    legend: 'rgb(var(--c-pink))',
   },
   compute: {
     ring: 'border-accent-blue/40',
@@ -48,7 +48,7 @@ export const palette: Record<ServiceCategory, NodePalette> = {
     badge: 'text-accent-blue',
     label: 'Compute',
     icon: 'text-accent-blue',
-    legend: '#56a8ff',
+    legend: 'rgb(var(--c-blue))',
   },
   data: {
     ring: 'border-accent-green/40',
@@ -56,7 +56,7 @@ export const palette: Record<ServiceCategory, NodePalette> = {
     badge: 'text-accent-green',
     label: 'Data Store',
     icon: 'text-accent-green',
-    legend: '#4ade80',
+    legend: 'rgb(var(--c-green))',
   },
   cache: {
     ring: 'border-accent-red/40',
@@ -64,7 +64,7 @@ export const palette: Record<ServiceCategory, NodePalette> = {
     badge: 'text-accent-red',
     label: 'Cache',
     icon: 'text-accent-red',
-    legend: '#f87171',
+    legend: 'rgb(var(--c-red))',
   },
   queue: {
     ring: 'border-accent-orange/40',
@@ -72,7 +72,7 @@ export const palette: Record<ServiceCategory, NodePalette> = {
     badge: 'text-accent-orange',
     label: 'Messaging',
     icon: 'text-accent-orange',
-    legend: '#fb923c',
+    legend: 'rgb(var(--c-orange))',
   },
   observability: {
     ring: 'border-accent-cyan/40',
@@ -80,7 +80,7 @@ export const palette: Record<ServiceCategory, NodePalette> = {
     badge: 'text-accent-cyan',
     label: 'Observability',
     icon: 'text-accent-cyan',
-    legend: '#4cc9f0',
+    legend: 'rgb(var(--c-cyan))',
   },
   storage: {
     ring: 'border-accent-yellow/40',
@@ -88,7 +88,7 @@ export const palette: Record<ServiceCategory, NodePalette> = {
     badge: 'text-accent-yellow',
     label: 'Storage',
     icon: 'text-accent-yellow',
-    legend: '#fbbf24',
+    legend: 'rgb(var(--c-yellow))',
   },
   external: {
     ring: 'border-ink-3/40',
@@ -96,6 +96,6 @@ export const palette: Record<ServiceCategory, NodePalette> = {
     badge: 'text-ink-2',
     label: 'External',
     icon: 'text-ink-2',
-    legend: '#8a90a8',
+    legend: 'rgb(var(--c-ink-2))',
   },
 };

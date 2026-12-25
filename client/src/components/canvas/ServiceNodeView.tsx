@@ -22,13 +22,12 @@ export default function ServiceNodeView(props: NodeProps) {
   return (
     <div
       className={clsx(
-        'group relative rounded-lg border bg-bg-1/95 backdrop-blur',
-        'shadow-[0_2px_18px_-12px_rgba(0,0,0,0.8)]',
+        'asx-node group relative rounded-lg border bg-bg-1/95 backdrop-blur shadow-node',
         'transition-[box-shadow,border-color,transform] duration-150 will-change-transform',
-        'hover:-translate-y-[1px] hover:shadow-[0_6px_24px_-12px_rgba(0,0,0,0.9)]',
+        'hover:-translate-y-[1px] hover:shadow-node-hover',
         p.ring,
-        selected &&
-          'ring-2 ring-accent-violet/80 border-accent-violet/70 shadow-[0_0_0_3px_rgba(139,108,246,0.18)]',
+        (selected || highlighted) && 'asx-node--active',
+        selected && 'ring-2 ring-accent-violet/80 border-accent-violet/70 shadow-node-selected',
         highlighted && !selected && 'ring-2 ring-accent-yellow/60 border-accent-yellow/40',
       )}
       style={{ minWidth: isCompact ? 150 : 180 }}
@@ -60,7 +59,7 @@ export default function ServiceNodeView(props: NodeProps) {
         {service.criticality === 'critical' && (
           <div
             title="Critical"
-            className="w-1.5 h-1.5 rounded-full bg-accent-red shadow-[0_0_8px_2px_rgba(248,113,113,0.5)]"
+            className="w-1.5 h-1.5 rounded-full bg-accent-red shadow-[0_0_6px_1px_rgb(var(--c-red)/0.45)]"
           />
         )}
       </div>

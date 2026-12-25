@@ -137,7 +137,7 @@ function InsightLine({ insight, expanded }: { insight: Insight; expanded: boolea
         <div className="flex items-start gap-1.5">
           <div
             className={clsx(
-              'text-[12px] leading-snug flex-1',
+              'asx-insight-title text-[12px] leading-snug flex-1',
               sevText[insight.severity],
             )}
           >
@@ -359,7 +359,7 @@ function ADRSection({
 }) {
   return (
     <div>
-      <div className="text-2xs uppercase tracking-[0.14em] text-ink-3 mb-1">{label}</div>
+      <div className="text-2xs uppercase tracking-label text-ink-3 mb-1">{label}</div>
       {body && (
         <div className="text-[12px] text-ink-1 whitespace-pre-line leading-snug">{body}</div>
       )}

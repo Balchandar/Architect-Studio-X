@@ -64,7 +64,7 @@ export default function EdgeInspector() {
 
       <div className="px-3 py-2.5 space-y-2.5">
         <div>
-          <div className="text-2xs uppercase tracking-[0.14em] text-ink-3 mb-1">Path</div>
+          <div className="text-2xs uppercase tracking-label text-ink-3 mb-1">Path</div>
           <div className="flex items-center gap-2 text-[12px] text-ink-1">
             <span className="font-medium text-ink-0">{sourceName}</span>
             <span className="text-ink-3">→</span>
@@ -140,7 +140,7 @@ export default function EdgeInspector() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="text-2xs uppercase tracking-[0.14em] text-ink-3 mb-1">{label}</div>
+      <div className="text-2xs uppercase tracking-label text-ink-3 mb-1">{label}</div>
       {children}
     </div>
   );
