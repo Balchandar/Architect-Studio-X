@@ -10,7 +10,8 @@ import { correlationId, corsAllowlist, securityHeaders } from './security/http.j
 import { createAuthMiddleware } from './security/auth.js';
 import { requirePermission, type Principal } from './security/rbac.js';
 import { DailyQuota, FixedWindowLimiter, MemoryCounterStore, type CounterStore } from './security/rateLimit.js';
-import { parseChatRequest, parseOllamaRequest } from './ai/schema.js';
+import { parseChatRequest, parseOllamaRequest, MAX_TOOL_CALLS_PER_MESSAGE, type ToolCall } from './ai/schema.js';
+import { deniedTools, toolDefinitions } from './ai/agentTools.js';
 import { postJSON, UpstreamError } from './ai/upstream.js';
 
 export interface AppDeps {
@@ -128,6 +129,21 @@ export function createApp(cfg: AppConfig, deps: AppDeps = {}) {
       res.status(501).json({ error: 'ai-provider-not-configured', channel: r.channel, correlationId: res.locals.correlationId });
       return;
     }
+    // Gatekeeping for agent tools: a principal is only offered tools its
+    // roles permit (e.g. propose_mutations needs project:write).
+    if (r.tools) {
+      const principal = res.locals.principal as Principal;
+      const denied = deniedTools(principal.roles, r.tools);
+      if (denied.length) {
+        res.status(403).json({
+          error: 'forbidden',
+          permission: denied[0].permission,
+          tools: denied.map((t) => t.name),
+          correlationId: res.locals.correlationId,
+        });
+        return;
+      }
+    }
     if (!consumeQuota(res, `channel:${r.channel}`, provider.dailyQuota)) return;
     try {
       const body: Record<string, unknown> = {
@@ -137,22 +153,49 @@ export function createApp(cfg: AppConfig, deps: AppDeps = {}) {
         max_tokens: Math.min(r.max_tokens ?? cfg.maxTokensCap, cfg.maxTokensCap),
       };
       if (r.response_format) body.response_format = r.response_format;
+      if (r.tools) {
+        body.tools = toolDefinitions(r.tools);
+        body.tool_choice = r.tool_choice ?? 'auto';
+      }
       const data = (await postJSON(
         fetchImpl,
         `${provider.baseURL}/chat/completions`,
         { [provider.authHeader]: `${provider.authPrefix}${provider.apiKey}` },
         body,
         { timeoutMs: cfg.upstreamTimeoutMs, maxResponseBytes: cfg.upstreamMaxResponseBytes, signal: abortOnClose(req, res) },
-      )) as { choices?: { message?: { content?: unknown } }[]; usage?: Record<string, unknown> };
-      const content = data?.choices?.[0]?.message?.content;
-      if (typeof content !== 'string') throw new UpstreamError('upstream-bad-response', 502);
+      )) as { choices?: { message?: { content?: unknown; tool_calls?: unknown } }[]; usage?: Record<string, unknown> };
+      const message = data?.choices?.[0]?.message;
+      const toolCalls = r.tools ? extractToolCalls(message?.tool_calls, r.tools) : null;
+      if (toolCalls === 'invalid') throw new UpstreamError('upstream-bad-response', 502, undefined, 'invalid tool_calls');
+      const content = message?.content;
+      const hasCalls = Array.isArray(toolCalls) && toolCalls.length > 0;
+      if (typeof content !== 'string' && !(hasCalls && (content === null || content === undefined))) {
+        throw new UpstreamError('upstream-bad-response', 502);
+      }
       log.info('ai.chat', {
         correlationId: res.locals.correlationId,
         channel: r.channel,
         model: r.model,
         usage: pickUsage(data.usage),
+        toolsOffered: r.tools?.length ?? 0,
       });
-      res.json({ content, usage: pickUsage(data.usage), correlationId: res.locals.correlationId });
+      // Audit what the model asked to run (names and sizes, never arguments).
+      if (hasCalls) {
+        for (const c of toolCalls) {
+          log.info('ai.tool_call', {
+            correlationId: res.locals.correlationId,
+            sub: (res.locals.principal as Principal | undefined)?.sub,
+            tool: c.function.name,
+            argBytes: c.function.arguments.length,
+          });
+        }
+      }
+      res.json({
+        content: typeof content === 'string' ? content : null,
+        ...(hasCalls ? { tool_calls: toolCalls } : {}),
+        usage: pickUsage(data.usage),
+        correlationId: res.locals.correlationId,
+      });
     } catch (err) {
       next(err);
     }
@@ -231,6 +274,26 @@ export function createApp(cfg: AppConfig, deps: AppDeps = {}) {
   });
 
   return app;
+}
+
+/**
+ * Validate tool calls returned by the upstream model: only tools that were
+ * offered in THIS request, bounded count, string arguments. Anything else is
+ * treated as a bad upstream response rather than passed to the browser.
+ */
+export function extractToolCalls(v: unknown, offered: readonly string[]): ToolCall[] | 'invalid' {
+  if (v === undefined || v === null) return [];
+  if (!Array.isArray(v) || v.length > MAX_TOOL_CALLS_PER_MESSAGE) return 'invalid';
+  const out: ToolCall[] = [];
+  for (const c of v) {
+    const fn = (c as { function?: { name?: unknown; arguments?: unknown } })?.function;
+    const id = (c as { id?: unknown })?.id;
+    if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(id)) return 'invalid';
+    if (!fn || typeof fn.name !== 'string' || !offered.includes(fn.name)) return 'invalid';
+    if (typeof fn.arguments !== 'string' || fn.arguments.length > 64_000) return 'invalid';
+    out.push({ id, type: 'function', function: { name: fn.name, arguments: fn.arguments } });
+  }
+  return out;
 }
 
 function pickUsage(u: Record<string, unknown> | undefined) {

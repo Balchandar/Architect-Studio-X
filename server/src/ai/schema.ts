@@ -4,16 +4,34 @@
 // credential-exfiltration / SSRF vector.
 
 import { CHANNELS, type AppConfig, type Channel } from '../config.js';
+import { AGENT_TOOL_NAMES } from './agentTools.js';
+
+export interface ToolCall {
+  id: string;
+  type: 'function';
+  function: { name: string; arguments: string };
+}
 
 export interface ChatMessage {
-  role: 'system' | 'user' | 'assistant';
-  content: string;
+  role: 'system' | 'user' | 'assistant' | 'tool';
+  /** null only on an assistant message that carries tool_calls. */
+  content: string | null;
+  tool_calls?: ToolCall[];
+  tool_call_id?: string;
 }
+
+/** Bounds for agent (tool-calling) requests. */
+export const MAX_TOOLS_PER_REQUEST = 12;
+export const MAX_TOOL_CALLS_PER_MESSAGE = 8;
+const TOOL_CALL_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
 export interface ChatRequest {
   channel: Channel;
   model: string;
   messages: ChatMessage[];
+  /** Tool NAMES from the server catalogue; the server expands definitions. */
+  tools?: string[];
+  tool_choice?: 'auto' | 'required';
   response_format?: { type: 'json_object' | 'text' };
   temperature?: number;
   max_tokens?: number;
@@ -39,7 +57,32 @@ function rejectUnknown(obj: Record<string, unknown>, allowed: string[], where: s
   for (const k of Object.keys(obj)) if (!allowed.includes(k)) errors.push(`${where}: unknown field "${k}"`);
 }
 
-function parseMessages(v: unknown, cfg: AppConfig, errors: string[]): ChatMessage[] {
+function parseToolCalls(v: unknown, where: string, seen: Set<string>, errors: string[]): { calls: ToolCall[]; size: number } {
+  const calls: ToolCall[] = [];
+  let size = 0;
+  if (!Array.isArray(v) || v.length === 0) {
+    errors.push(`${where}.tool_calls must be a non-empty array`);
+    return { calls, size };
+  }
+  if (v.length > MAX_TOOL_CALLS_PER_MESSAGE) errors.push(`${where}.tool_calls: at most ${MAX_TOOL_CALLS_PER_MESSAGE} allowed`);
+  v.forEach((c, j) => {
+    const w = `${where}.tool_calls[${j}]`;
+    if (!isObj(c) || !isObj(c.function)) return void errors.push(`${w} must be {id,type,function}`);
+    rejectUnknown(c, ['id', 'type', 'function'], w, errors);
+    rejectUnknown(c.function, ['name', 'arguments'], `${w}.function`, errors);
+    const { name, arguments: args } = c.function;
+    if (typeof c.id !== 'string' || !TOOL_CALL_ID_RE.test(c.id)) errors.push(`${w}.id invalid`);
+    if (c.type !== 'function') errors.push(`${w}.type must be "function"`);
+    if (typeof name !== 'string' || !AGENT_TOOL_NAMES.has(name)) errors.push(`${w}.function.name is not an allowed tool`);
+    if (typeof args !== 'string') errors.push(`${w}.function.arguments must be a string`);
+    else size += args.length;
+    if (typeof c.id === 'string') seen.add(c.id);
+    calls.push({ id: String(c.id), type: 'function', function: { name: String(name), arguments: String(args) } });
+  });
+  return { calls, size };
+}
+
+function parseMessages(v: unknown, cfg: AppConfig, errors: string[], allowTools = false): ChatMessage[] {
   if (!Array.isArray(v) || v.length === 0) {
     errors.push('messages must be a non-empty array');
     return [];
@@ -47,11 +90,33 @@ function parseMessages(v: unknown, cfg: AppConfig, errors: string[]): ChatMessag
   if (v.length > cfg.maxMessages) errors.push(`messages: at most ${cfg.maxMessages} allowed`);
   let total = 0;
   const out: ChatMessage[] = [];
+  // Tool results must answer a tool call issued earlier in the transcript.
+  const callIds = new Set<string>();
   v.forEach((m, i) => {
-    if (!isObj(m)) return void errors.push(`messages[${i}] must be an object`);
-    rejectUnknown(m, ['role', 'content'], `messages[${i}]`, errors);
-    if (typeof m.role !== 'string' || !ROLES.has(m.role)) errors.push(`messages[${i}].role invalid`);
-    if (typeof m.content !== 'string') errors.push(`messages[${i}].content must be a string`);
+    const w = `messages[${i}]`;
+    if (!isObj(m)) return void errors.push(`${w} must be an object`);
+    if (allowTools && m.role === 'tool') {
+      rejectUnknown(m, ['role', 'content', 'tool_call_id'], w, errors);
+      if (typeof m.tool_call_id !== 'string' || !callIds.has(m.tool_call_id)) {
+        errors.push(`${w}.tool_call_id does not match an earlier tool call`);
+      }
+      if (typeof m.content !== 'string') errors.push(`${w}.content must be a string`);
+      else total += m.content.length;
+      out.push({ role: 'tool', content: String(m.content), tool_call_id: String(m.tool_call_id) });
+      return;
+    }
+    if (allowTools && m.role === 'assistant' && m.tool_calls !== undefined) {
+      rejectUnknown(m, ['role', 'content', 'tool_calls'], w, errors);
+      if (m.content !== null && typeof m.content !== 'string') errors.push(`${w}.content must be a string or null`);
+      else if (typeof m.content === 'string') total += m.content.length;
+      const { calls, size } = parseToolCalls(m.tool_calls, w, callIds, errors);
+      total += size;
+      out.push({ role: 'assistant', content: (m.content as string | null) ?? null, tool_calls: calls });
+      return;
+    }
+    rejectUnknown(m, ['role', 'content'], w, errors);
+    if (typeof m.role !== 'string' || !ROLES.has(m.role)) errors.push(`${w}.role invalid`);
+    if (typeof m.content !== 'string') errors.push(`${w}.content must be a string`);
     else total += m.content.length;
     out.push({ role: m.role as ChatMessage['role'], content: String(m.content) });
   });
@@ -80,12 +145,38 @@ function parseTemperature(v: unknown, errors: string[]): number | undefined {
 export function parseChatRequest(body: unknown, cfg: AppConfig): Parsed<ChatRequest> {
   const errors: string[] = [];
   if (!isObj(body)) return { ok: false, errors: ['body must be a JSON object'] };
-  rejectUnknown(body, ['channel', 'model', 'messages', 'response_format', 'temperature', 'max_tokens'], 'body', errors);
+  rejectUnknown(
+    body,
+    ['channel', 'model', 'messages', 'tools', 'tool_choice', 'response_format', 'temperature', 'max_tokens'],
+    'body',
+    errors,
+  );
   const channel = (body.channel ?? 'openai') as Channel;
   if (!CHANNELS.includes(channel)) errors.push('channel invalid');
   const provider = cfg.providers[channel];
   const model = parseModel(body.model, provider?.allowedModels ?? null, errors);
-  const messages = parseMessages(body.messages, cfg, errors);
+  const messages = parseMessages(body.messages, cfg, errors, true);
+  let tools: string[] | undefined;
+  if (body.tools !== undefined) {
+    if (!Array.isArray(body.tools) || body.tools.length === 0 || body.tools.length > MAX_TOOLS_PER_REQUEST) {
+      errors.push(`tools must be an array of 1..${MAX_TOOLS_PER_REQUEST} tool names`);
+    } else {
+      tools = [];
+      for (const t of body.tools) {
+        if (typeof t !== 'string' || !AGENT_TOOL_NAMES.has(t)) errors.push(`tools: "${String(t).slice(0, 40)}" is not an allowed tool`);
+        else if (!tools.includes(t)) tools.push(t);
+      }
+    }
+  }
+  let tool_choice: ChatRequest['tool_choice'];
+  if (body.tool_choice !== undefined) {
+    if (body.tool_choice !== 'auto' && body.tool_choice !== 'required') errors.push('tool_choice must be "auto" or "required"');
+    else if (!tools) errors.push('tool_choice requires tools');
+    else tool_choice = body.tool_choice;
+  }
+  if (!tools && messages.some((m) => m.role === 'tool' || m.tool_calls)) {
+    errors.push('tool messages require tools');
+  }
   let response_format: ChatRequest['response_format'];
   if (body.response_format !== undefined) {
     const rf = body.response_format;
@@ -100,7 +191,7 @@ export function parseChatRequest(body: unknown, cfg: AppConfig): Parsed<ChatRequ
     else max_tokens = body.max_tokens as number;
   }
   if (errors.length) return { ok: false, errors };
-  return { ok: true, value: { channel, model, messages, response_format, temperature, max_tokens } };
+  return { ok: true, value: { channel, model, messages, tools, tool_choice, response_format, temperature, max_tokens } };
 }
 
 export function parseOllamaRequest(body: unknown, cfg: AppConfig): Parsed<OllamaRequest> {

@@ -17,6 +17,8 @@ import {
 } from './planner';
 import { PROMPT_VERSION, postAI } from './transport';
 import { runValidation } from '@/lib/validation/engine';
+import { AGENT_PROMPT_VERSION, AgentError, runAgent, type AgentTransport } from '@/lib/agent/loop';
+import { buildAgentUserPrompt } from '@/lib/agent/context';
 
 export interface OpenAICompatibleConfig {
   // Channel routes the server-side proxy to a backend configured by the
@@ -44,6 +46,49 @@ export function createOpenAIProvider(
     },
 
     async plan(req: PlannerRequest): Promise<MutationPlan> {
+      // 1) Agent mode: the model inspects the workspace through tools and
+      //    proposes via propose_mutations. Tool definitions, role gating and
+      //    audit are enforced by the server proxy.
+      let agentFailure: string | undefined;
+      try {
+        const transport: AgentTransport = async ({ messages, tools, signal }) => {
+          const r = await postAI(
+            '/api/ai/chat',
+            { channel: cfg.channel, model: cfg.model, messages, tools, temperature: 0.2 },
+            { signal },
+          );
+          return { content: r.content || null, tool_calls: r.tool_calls, usage: r.usage, correlationId: r.correlationId };
+        };
+        const result = await runAgent({
+          transport,
+          graph: req.graph,
+          intent: req.intent,
+          userPrompt: buildAgentUserPrompt(req),
+          signal: req.signal,
+        });
+        const plan = rawPlanToPlan(result.plan, req.graph, 'ai');
+        return {
+          ...plan,
+          provenance: {
+            provider: cfg.channel,
+            model: cfg.model,
+            promptVersion: AGENT_PROMPT_VERSION,
+            correlationId: result.correlationIds.at(-1),
+            usage: {
+              prompt_tokens: result.usage.prompt_tokens,
+              completion_tokens: result.usage.completion_tokens,
+              total_tokens: result.usage.prompt_tokens + result.usage.completion_tokens,
+            },
+            mode: 'agent',
+            agentSteps: result.steps,
+          },
+        };
+      } catch (err) {
+        if (req.signal?.aborted || (err instanceof AgentError && err.code === 'cancelled')) throw err;
+        agentFailure = (err as Error).message;
+      }
+
+      // 2) Single-shot JSON planner (models/gateways without tool calling).
       try {
         const user = buildUserPrompt(req);
         const res = await postAI(
@@ -70,7 +115,12 @@ export function createOpenAIProvider(
             promptVersion: PROMPT_VERSION,
             correlationId: res.correlationId,
             usage: res.usage,
+            mode: 'single-shot',
           },
+          warnings: [
+            ...(plan.warnings ?? []),
+            `Agent mode unavailable (${agentFailure}); this plan was produced by the single-shot planner without tool use.`,
+          ],
         };
       } catch (err) {
         if (req.signal?.aborted) throw err;

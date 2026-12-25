@@ -178,7 +178,7 @@ export function createMockProvider(id: AIModel = 'auto'): AIProvider {
       await wait(140);
       return {
         ...deterministicPlan(req),
-        provenance: { provider: 'demo-planner', promptVersion: 'deterministic-v1' },
+        provenance: { provider: 'demo-planner', promptVersion: 'deterministic-v1', mode: 'deterministic' },
       };
     },
     async summarize(graph: ArchitectureGraph): Promise<string> {

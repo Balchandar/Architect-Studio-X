@@ -19,7 +19,9 @@ export class AITransportError extends Error {
 }
 
 export interface AIResponse {
+  /** '' when the model replied only with tool calls. */
   content: string;
+  tool_calls?: { id: string; type: 'function'; function: { name: string; arguments: string } }[];
   usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
   correlationId?: string;
 }
@@ -62,14 +64,26 @@ export async function postAI(
       }
       throw lastErr;
     }
-    let data: { content?: unknown; error?: string; correlationId?: string; usage?: AIResponse['usage'] } = {};
+    let data: {
+      content?: unknown;
+      tool_calls?: AIResponse['tool_calls'];
+      error?: string;
+      correlationId?: string;
+      usage?: AIResponse['usage'];
+    } = {};
     try {
       data = await res.json();
     } catch {
       // non-JSON body (e.g. dev proxy error page)
     }
-    if (res.ok && typeof data.content === 'string') {
-      return { content: data.content, usage: data.usage, correlationId: data.correlationId ?? requestId };
+    const hasCalls = Array.isArray(data.tool_calls) && data.tool_calls.length > 0;
+    if (res.ok && (typeof data.content === 'string' || hasCalls)) {
+      return {
+        content: typeof data.content === 'string' ? data.content : '',
+        ...(hasCalls ? { tool_calls: data.tool_calls } : {}),
+        usage: data.usage,
+        correlationId: data.correlationId ?? requestId,
+      };
     }
     lastErr = new AITransportError(
       res.ok ? 'empty-response' : data.error ?? 'request-failed',

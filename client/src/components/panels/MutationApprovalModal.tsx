@@ -87,6 +87,25 @@ export default function MutationApprovalModal() {
             {pending.rationale && (
               <div className="text-[12px] text-ink-2 mt-1 leading-snug">{pending.rationale}</div>
             )}
+            {pending.provenance?.agentSteps && pending.provenance.agentSteps.length > 0 && (
+              <div className="mt-2 flex flex-wrap items-center gap-1" data-testid="agent-steps">
+                <span className="text-[11px] text-ink-3 mr-0.5">Agent inspected</span>
+                {pending.provenance.agentSteps
+                  .filter((s) => s.tool !== 'propose_mutations')
+                  .map((s, i) => (
+                    <span
+                      key={i}
+                      title={s.error ?? `${s.ms} ms`}
+                      className={
+                        'text-[10.5px] font-mono px-1.5 py-0.5 rounded border ' +
+                        (s.ok ? 'border-line text-ink-2 bg-bg-3/60' : 'border-accent-red/30 text-accent-red bg-accent-red/5')
+                      }
+                    >
+                      {s.tool}
+                    </span>
+                  ))}
+              </div>
+            )}
           </div>
           <button
             className="text-ink-3 hover:text-ink-0 transition-colors"

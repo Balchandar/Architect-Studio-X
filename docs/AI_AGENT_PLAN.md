@@ -1,7 +1,13 @@
 # AI Agent Plan: tools, context, prompts, MCP
 
-Status: **proposal, not implemented.** Nothing in this document exists in the
-code yet unless it is marked *exists today*.
+Status: **phase 1 implemented** (see §8); phases 2–4 are proposals.
+
+Decisions (confirmed by the product owner):
+1. Positioning: an **AI architecture workspace**, not a code IDE.
+2. The agent loop runs in the browser; **the server is the gatekeeper for AI calls**
+   (tool catalogue, role gating, quotas, audit).
+3. **Internal tools only for now.** No MCP client to external servers (§4.5b is out
+   of scope). The `asx-mcp` server (§4.5a) stays a later proposal, not scheduled.
 
 ## 1. Positioning decision (needs sign-off)
 
@@ -208,9 +214,39 @@ Every phase keeps these properties:
   back to the single-shot planner.
 - **Scope creep toward a code IDE.** Mitigation: section 1.
 
-## 7. Decisions needed from you
+## 7. Decisions (resolved, see top)
 
 1. Confirm the positioning: an agentic architecture workspace, not a code IDE.
 2. Confirm the agent loop runs in the browser, with the server as a gated proxy.
 3. Is the MCP **client** (4.5b) in scope at all, given the plugin and credential
    constraints?
+
+## 8. Phase 1: what was built
+
+| Part | Where |
+|---|---|
+| Server tool catalogue (definitions, kinds, required permission) | `server/src/ai/agentTools.ts` |
+| Request validation: tool names only, tool-call transcripts, `tool_call_id` must answer an earlier call, caps | `server/src/ai/schema.ts` |
+| Gatekeeping on `/api/ai/chat`: per-tool permission check (403 before any upstream call), definitions expanded server-side, upstream tool calls re-validated against the tools offered in that request, `ai.tool_call` audit (name + size, never arguments) | `server/src/app.ts` |
+| Client tool registry: 7 read tools + `propose_mutations`, hand-written validators, result cap | `client/src/lib/agent/tools.ts` |
+| Agent loop: max 8 model calls, cancellation, tool errors fed back to the model, one nudge then `no-plan` | `client/src/lib/agent/loop.ts` |
+| Initial context: inline graph ≤ 60 services, otherwise overview only | `client/src/lib/agent/context.ts` |
+| Provider: agent → single-shot → Demo Planner, each fallback labelled; `mode`, `agentSteps` and prompt hash in provenance | `client/src/lib/ai/openai.ts` |
+| Approval dialog lists the tools the agent ran | `MutationApprovalModal.tsx` |
+
+Tests (run, passing):
+- server: 11 tests in `server/test/agentTools.test.ts`
+- client: 16 tests in `client/src/lib/agent/`, including:
+  - a client/server schema contract test
+  - a scripted agent whose plan goes through the sanitiser and the executor
+  - provider-level tests against the proxy's response shapes
+
+Not done in phase 1, honestly:
+- **Ollama is not tool-enabled.** The `/api/ai/ollama` route still rejects tool
+  messages, and Ollama plans stay single-shot.
+- **The Demo Planner (offline) stays deterministic.** It does not simulate agent
+  steps, because that would imply tool results informed a plan they did not.
+- **No live-model run in CI.** Behaviour against a real provider has not been
+  exercised here: no provider key is available in this environment.
+- **No chat thread UI yet.** The agent runs behind the existing compose bar and
+  approval flow.

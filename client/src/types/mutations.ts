@@ -120,6 +120,10 @@ export interface PlanProvenance {
   usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
   fallbackFrom?: string;
   fallbackReason?: string;
+  /** 'agent': tool-calling loop; 'single-shot': one JSON completion. */
+  mode?: 'agent' | 'single-shot' | 'deterministic';
+  /** Tools the agent ran while composing the plan (names, outcome, ms). */
+  agentSteps?: { tool: string; ok: boolean; error?: string; ms: number }[];
 }
 
 export interface MutationResult {
