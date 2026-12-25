@@ -8,7 +8,7 @@ the canvas is typed, deterministic, and the source of truth, AI
 proposes structured changes, a deterministic engine validates them, and
 nothing touches the graph until you click **Approve**.
 
-![Architect Studio X - workspace overview](docs/screenshots/compose-workflow.gif)
+![Architect Studio X: start from a template, validate, inspect a service, ask AI for a change, approve it](docs/screenshots/workspace-demo.gif)
 
 - **Visual-first.** The canvas is the product. Panels and JSON are
   projections of the graph.
